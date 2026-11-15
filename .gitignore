@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+**/dist/
+**/.openai/
+**/.env
+**/.env.*
+!**/.env.example
+utopia/downloads/*.exe
+utopia/downloads/*.zip
+landing-pages-site/
+JUNCTION_CONTEXT.md
+utopia/icon-check.png

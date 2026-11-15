@@ -1,0 +1,9 @@
+{
+  "name": "uos",
+  "productName": "Utopia",
+  "version": "0.19.5",
+  "description": "A calmer personal environment, with context and useful actions",
+  "main": "main.js",
+  "author": "Utopia",
+  "license": "UNLICENSED"
+}

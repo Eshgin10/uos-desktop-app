@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Utopia Companion",
+  "version": "0.8.0",
+  "description": "Work in explicitly allowed Chrome and Notion tabs with your local Utopia app.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:43127/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Share with UOS"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "optional_permissions": [
+    "debugger"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "minimum_chrome_version": "120"
+}

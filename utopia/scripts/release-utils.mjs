@@ -1,0 +1,4 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+export function sourceHash(root){const h=crypto.createHash('sha256');const walk=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const p=path.join(dir,entry.name);if(entry.isDirectory())walk(p);else if(entry.isFile()){h.update(path.relative(root,p).replaceAll('\\','/')+'\0');h.update(fs.readFileSync(p));h.update('\0');}}};walk(root);return h.digest('hex');}
+
+export function validateStyles(root){const css=fs.readFileSync(path.join(root,'style.css'),'utf8');if(!css.trimStart().startsWith(':root{')||['.landscape','#chat-form','.trip-card','.trip-heading','.booking-confirmation','.work-card','.voice-orb'].some(selector=>!css.includes(selector)))throw Error('Desktop stylesheet is missing or overwritten. Refusing to package an unstyled app.');}

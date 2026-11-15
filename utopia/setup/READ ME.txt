@@ -1,0 +1,130 @@
+Utopia / UOS 0.11 — Managed Windows assistant
+
+1. Extract this entire ZIP to a folder.
+2. Double-click Start UOS.cmd.
+3. The first run downloads a pinned official Electron runtime (~150 MB) and
+   verifies its SHA-256 checksum. No administrator access or Node.js is needed.
+4. Utopia opens to a permission screen. Choose Agree & sync computer to connect your personal folders.
+5. UOS takes you directly to its main screen, welcomes you, and offers a live ticket search.
+6. Enter a departure city, destination and date to compare current options. UOS never books
+   or pays for tickets.
+
+Connect your own files through Your space -> Add a folder.
+Supported reading: TXT, Markdown, CSV, JSON, LOG and ICS. No PDF/Office parsing yet.
+The agent can discover/open installed apps, read connected text files, research
+with Exa, save new reports, remember explicit facts and set reminders.
+It cannot yet control arbitrary application interfaces or purchase tickets.
+
+Chrome context:
+- In Chrome, open chrome://extensions and enable Developer mode.
+- In Utopia → Your space, click Open companion folder. In Chrome click Load unpacked
+  and select that folder.
+- Copy the Utopia pairing code from Your space and paste it into the extension.
+- Share the current page; optionally watch that chosen tab every five minutes.
+The extension reads visible page text, not passwords, cookies or browser history.
+It does not reload websites: it observes changes already present in the tab.
+Chrome and UOS must remain running. Navigation may require sharing the tab again.
+
+Proactive behavior:
+- Reminders show on the home screen and notify within 24 hours and when due.
+- Changes to watched page text produce a change notification, not a fabricated
+  conclusion about cancellation, discounts or payment status.
+- Closing the window keeps UOS in the tray by default. Quit from the tray menu.
+- Start with Windows is optional in Your space.
+- Optional background reviews are limited to four per day, three model calls each.
+  Each coordinated task attempt is limited to twelve model calls
+  and two Exa searches; Stop cancels further work but cannot undo completed work.
+
+Privacy:
+Context stays on your computer until a request or an enabled background review; relevant file/page
+excerpts go to Claude, and selected public research queries go to Exa. Connect only
+folders and pages you want the assistant to use. Disconnect folders or forget page
+snapshots from UOS; rotate the pairing token to disconnect Chrome.
+
+Existing application data is kept in %APPDATA%\UOS. Program files are installed in
+%LOCALAPPDATA%\UOS\Desktop. Run updated setup only after quitting UOS from its tray.
+The setup uses a process-only script execution setting, without changing Windows
+execution policy permanently. The package is unsigned.
+
+Validation: automated local-tool, agent, bridge, reminder and DOM tests on Linux.
+Windows app launch, notifications, app launching and Chrome pairing still need
+verification on an actual Windows computer. This is a working prototype foundation,
+not unrestricted OS control or a fully autonomous booking agent.
+
+Google Docs creation (Windows app only):
+1. Quit Utopia from the tray before installing this update.
+2. In chrome://extensions reload your existing Utopia companion, or load the new
+   chrome-extension folder from the installed app. Version should be 0.8.0.
+3. Pair it with the code from Utopia -> Your space -> Connect your browser.
+4. In the companion choose Enable browser actions and accept Chrome's permission.
+5. Sign in to Google in Chrome yourself. Utopia never asks for your password.
+6. Ask Utopia: Create a Google Doc called Weekend plan with a three-day itinerary.
+
+The companion checks for work every 30 seconds, so a new window may take a moment.
+Creation uses your signed-in browser, without a Google API key. Chrome displays a
+browser debugging banner during the action. Utopia writes plain text only, verifies
+it through the new document's text export, and returns an Open Google Doc link.
+Creating a document replaces your clipboard with its content. No existing document
+is edited, and no sharing, sending, purchasing or account-setting changes occur.
+If sign-in, a Google prompt or an editor change blocks the action, Utopia stops or
+returns a review link. Check the open window before retrying to avoid duplicates.
+Disable browser actions in the companion to remove these optional permissions.
+
+Google Docs automation has automated mocked-browser coverage, but has not been
+validated against a signed-in live Google account here. The editor UI can change.
+
+Task engine (0.6):
+- A coordinator plans work and delegates to read-only research, drafting and bounded
+  device-action specialists. Layout selection happens in the coordinator's result.
+- Each attempt shares a cap of 12 model calls and two searches. A saved task can be
+  continued up to three attempts. Simple conversation can answer directly.
+- Your work in the app menu lists completed and unfinished requests.
+- Tasks and action receipts are stored locally in %APPDATA%\UOS\tasks.json.
+- Confirmed actions are reused on retry. Interrupted/uncertain writes are not
+  repeated automatically. Review the destination before starting another task.
+- Stop pauses the task; it cannot undo actions already completed.
+- Verification uses tool receipts and actual saved-file/browser checks. It is not
+  an independent guarantee that every researched claim is correct.
+- The hosted preview remains a research interface; it does not control Windows.
+
+Guarded file editing:
+Utopia can edit small TXT, Markdown, CSV and JSON files in connected folders when
+asked. It must read the current revision first. Each change has a local backup in
+%APPDATA%\UOS\Edits and an Undo file edit action. Undo refuses to overwrite newer
+changes. PDF, Office documents, arbitrary application editing and existing Google
+Docs editing are not included in this version.
+
+
+UTOPIA 0.7
+Sign in to Utopia in Your space. No personal AI API keys are needed. This prototype
+uses the same owner account as the private preview; it is not publicly enrolled.
+Connect my computer asks permission for personal folders. Add folders for other disks.
+Check in when something changes is an optional, read-only background review (up to
+four per day while your computer is awake and Utopia is running).
+Full Notion access and PDF/Office content readers are not included. Share a visible
+Notion page through the Chrome companion.
+This development installer is still unsigned pending a trusted publisher identity.
+
+
+CHROME / NOTION CONTROL (0.8)
+Reload the updated Chrome companion in chrome://extensions. Open Notion or another
+HTTPS website in your normal signed-in Chrome. Open the companion and select
+Allow this tab for 30 minutes. Approve access to that website in Chrome.
+In Utopia, try: Read my allowed Notion tab and summarize the deadlines shown.
+For editing, try: Append this sentence to the notes block on my allowed Notion page.
+Clicks and typing show a confirmation with the actual page target in Utopia.
+Use Stop all tab control in the companion to revoke access immediately.
+Utopia can also open a connected document or reveal it in Explorer.
+This does not control the native Notion app, hidden pages, browser settings or
+arbitrary Windows programs. Live Notion behavior still requires a Windows test.
+
+
+UPDATES (0.9)
+Use the app menu -> Check for updates -> Download update -> Close Utopia & install.
+No account sign-in is needed in 0.10 or later. Setup preserves your saved work and settings.
+The current installer remains unsigned; Windows security checks still apply.
+Chrome companion updates may need Reload in chrome://extensions.
+
+
+0.11: Simple questions receive short replies and useful next-step buttons.
+File-access answers use your actual connected folders without a paid model call.
