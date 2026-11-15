@@ -2,7 +2,7 @@ const {app,BrowserWindow,ipcMain,shell,dialog,safeStorage,Notification,Tray,Menu
 app.setName('Utopia');
 if(process.platform==='win32')app.setAppUserModelId('Utopia.Desktop');
 const path=require('node:path');const fs=require('node:fs/promises');const crypto=require('node:crypto');const {pathToFileURL}=require('node:url');const {spawn}=require('node:child_process');
-const {SERVICE_ORIGIN,createManagedClient}=require('./managed-client.cjs');let updater,managed,device,connection={connected:false},lastConnectionCheck=0;
+const {SERVICE_ORIGIN,createManagedClient}=require('./managed-client.cjs');let updater,managed,device,connection={connected:false},lastConnectionCheck=0,localClaudeKey='';
 async function checkConnection(){if(Date.now()-lastConnectionCheck>30000){lastConnectionCheck=Date.now();connection=await managed.status();}return connection;}
 const {TaskJournal}=require('./task-journal.cjs');let taskJournal,backgroundReview,backgroundController;
 const {BrowserJobs}=require('./browser-jobs.cjs');const browserJobs=new BrowserJobs({writeClipboard:text=>clipboard.writeText(text)});
@@ -78,8 +78,11 @@ ipcMain.on('window:fullscreen',e=>{if(trusted(e))win?.setFullScreen(!win.isFullS
 if(!app.requestSingleInstanceLock()){app.quit();}else{
  app.on('second-instance',show);
  app.whenReady().then(async()=>{const dir=app.getPath('userData');
+  const claudeKeyFile=path.join(dir,'claude-key.encrypted');if(safeStorage.isEncryptionAvailable()){try{localClaudeKey=safeStorage.decryptString(await fs.readFile(claudeKeyFile));}catch{}}
+  ipcMain.handle('claude-key:set',async(e,value)=>{if(!trusted(e)||typeof value!=='string'||!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(value.trim()))return {error:'Enter a valid Claude API key.'};if(!safeStorage.isEncryptionAvailable())return {error:'Windows secure storage is unavailable.'};localClaudeKey=value.trim();await fs.mkdir(dir,{recursive:true});await fs.writeFile(claudeKeyFile,safeStorage.encryptString(localClaudeKey),{mode:0o600});return {ok:true};});
+  ipcMain.handle('claude-key:clear',async e=>{if(!trusted(e))return {error:'Untrusted request.'};localClaudeKey='';await fs.rm(claudeKeyFile,{force:true});return {ok:true};});
   const {Updater}=require('./updater.cjs');updater=new Updater({currentVersion:require('./package.json').version,dir:path.join(dir,'Updates'),fetchImpl:(url,options)=>fetch(url,{...options,credentials:'omit'}),onChange:state=>{if(win&&!win.isDestroyed())win.webContents.send('update:progress',state);}});
-  const {DeviceAccess}=require('./device-access.cjs');device=await new DeviceAccess({dir,fetchImpl:fetch,secure:()=>safeStorage.isEncryptionAvailable()&&(process.platform!=='linux'||safeStorage.getSelectedStorageBackend?.()!=='basic_text'),encrypt:s=>safeStorage.encryptString(s),decrypt:b=>safeStorage.decryptString(b)}).init();managed=createManagedClient(device);
+  const {DeviceAccess}=require('./device-access.cjs');device=await new DeviceAccess({dir,fetchImpl:fetch,secure:()=>safeStorage.isEncryptionAvailable()&&(process.platform!=='linux'||safeStorage.getSelectedStorageBackend?.()!=='basic_text'),encrypt:s=>safeStorage.encryptString(s),decrypt:b=>safeStorage.decryptString(b)}).init();managed=createManagedClient(device,()=>localClaudeKey);
   const freshInstall=await require('./install-reset.cjs').resetForInstallation({appDir:__dirname,dir,disconnect:()=>device.disconnect({timeoutMs:5000}),clearStorage:()=>session.defaultSession.clearStorageData({storages:['localstorage','indexdb']})});
   if(freshInstall&&process.platform==='win32')app.setLoginItemSettings({openAtLogin:false,path:process.execPath});
   store=await new ContextStore(dir,{notify,onChange:update}).init();taskJournal=await new TaskJournal(dir).init();session.defaultSession.setPermissionCheckHandler((webContents,permission,_origin,details)=>webContents===win?.webContents&&webContents.getURL()===appURL&&permission==='media'&&voiceMicrophoneAllowed&&details?.mediaType==='audio');session.defaultSession.setPermissionRequestHandler((webContents,permission,callback,details)=>{const allowed=webContents===win?.webContents&&webContents.getURL()===appURL&&permission==='media'&&voiceMicrophoneAllowed&&details?.requestingUrl===appURL&&details.mediaTypes?.includes('audio')&&!details.mediaTypes.includes('video');callback(!!allowed);});
