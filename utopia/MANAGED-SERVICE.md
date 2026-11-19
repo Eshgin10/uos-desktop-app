@@ -39,7 +39,7 @@ four per UTC day and three model calls each. The attempted fingerprint/budget pe
 before the request; a restart does not repeat it immediately. Reviews can read only
 connected text/shared pages, cannot edit/send/book, and publish a daily glance in Your
 day. They pause during foreground tasks and without a valid signed-in session.
-Reminders and watched-page change alerts keep their existing local event handling.
+Reminders keep their existing local event handling.
 
 This is not an always-running cloud agent. The desktop must be running and awake for
 local context, reminders and reviews. Launch-at-login and keep-running settings are

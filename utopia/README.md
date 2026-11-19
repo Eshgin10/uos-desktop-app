@@ -27,11 +27,7 @@ for the account boundary, background-review limits and outstanding release check
 - Read pages explicitly shared from Chrome; do not assume access to all browser tabs.
 - Save and verify new reports in the UOS Reports folder; never overwrite existing files.
 - Remember explicit user facts with their evidence, create sourced reminders, and
-  show action history, reminders and page-change alerts on the home screen.
-- On explicit request, create Context.dev monitors for public HTTPS pages; detected
-  changes are saved to Your day and surfaced as Windows notifications. Scheduled
-  checks continue while Utopia is closed, but desktop notifications appear when Utopia
-  next runs. Configure the private device-service key and D1 migration first.
+  show action history and reminders on the home screen.
 - Notifications occur within 24 hours and at due time, once per stage. Reminders and
   local Chrome snapshot watches require the relevant processes to remain running. Tray
   background mode defaults on; launch at Windows sign-in is optional. No paid
@@ -81,7 +77,15 @@ desktop-agent.mjs, the Electron bridge and UI. `src/worker.mjs` hosts the web pr
 Electron runtime is not embedded in the site. `downloads` contains credential-free
 setup packages. `setup` holds the editable Windows bootstrap scripts.
 
-`npm ci`, `npm run desktop`, `npm run build`, `npm test`.
+Use Node.js 24.15+ (locked jsdom also supports Node 22.22.2+). From this folder,
+run `npm ci` once, then `npm run dev` to open a windowed desktop preview. Renderer
+HTML, CSS, JavaScript and assets reload in place; main-process and preload changes
+restart Electron. The dev app uses a separate `Utopia Development` data folder.
+Renderer console messages, load errors and process failures appear in the terminal.
+
+Run `npm test` or `npm run test:desktop` for the desktop Node/jsdom test suite.
+`npm run desktop` launches Electron directly without the watcher; `npm run build`
+builds the hosted preview.
 
 Native Windows launch, managed account sign-in, notification delivery, Start-menu launching,
 Chrome permission behavior and the downloaded setup require a Windows smoke test.
