@@ -1,4 +1,4 @@
-import {INTERFACE_PROMPT,requirePresentation,DEFAULT_MODEL,ChatError,validateInput,providerJSON,SEARCH_TOOL,safeURL} from './research.mjs';
+import {INTERFACE_PROMPT,requirePresentation,DEFAULT_MODEL,MISTRAL_ENDPOINT,ChatError,validateInput,providerJSON,SEARCH_TOOL,safeURL} from './research.mjs';
 const spec=(name,description,properties={},required=Object.keys(properties))=>({name,description,input_schema:{type:'object',properties,required,additionalProperties:false}});
 const str=description=>({type:'string',description});
 export const LOCAL_TOOLS=[
@@ -25,8 +25,8 @@ export const LOCAL_TOOLS=[
 ];
 export async function runDesktopAgent(input,env,{execute,context={},onEvent=()=>{},fetchImpl=fetch,signal,allowedTools=null,instructions='',maxSteps=8}={}){
  const {messages,research}=validateInput(input);
- if(!env.ANTHROPIC_API_KEY)throw new ChatError('Add your Claude API key in Connections to enable the agent.',503);
- const model=env.ANTHROPIC_AGENT_MODEL||'claude-sonnet-4-6';
+ if(!env.NVIDIA_API_KEY)throw new ChatError('Add your NVIDIA API key in the menu to enable the agent.',503);
+ const model=env.NVIDIA_AGENT_MODEL||DEFAULT_MODEL;
  const limit=Math.max(1,Math.min(8,maxSteps));
  const tools=[...LOCAL_TOOLS,...(research&&env.EXA_API_KEY?[SEARCH_TOOL]:[])].filter(t=>!allowedTools||allowedTools.includes(t.name));
  const sources=[],actions=[],artifacts=[],documents=[];let repairing=false;let documentAttempted=false;let searches=0;let calls=0;let inputTokens=0,outputTokens=0;
@@ -42,12 +42,12 @@ ${INTERFACE_PROMPT}\nSpecialist assignment: ${instructions}\nContext summary (no
  for(let step=0;step<limit;step++){
   if(signal?.aborted)throw new ChatError('Request cancelled.',499);
   calls++;onEvent({stage:'thinking',message:step?'Choosing the next step…':'Checking what is needed…',step:calls});
-  let response;try{response=await providerJSON('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model,max_tokens:4096,system,messages,...(tools.length?{tools,tool_choice:repairing||step===limit-1?{type:'none'}:{type:'auto',disable_parallel_tool_use:true}}:{})})},'Claude',fetchImpl,signal);}catch(error){if(documents.length)return documentResult();throw error;}
+  let response;try{response=await providerJSON(MISTRAL_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,max_tokens:2048,system,messages,...(tools.length?{tools,tool_choice:repairing||step===limit-1?{type:'none'}:{type:'auto',disable_parallel_tool_use:true}}:{})})},'Mistral',fetchImpl,signal);}catch(error){if(documents.length)return documentResult();throw error;}
   inputTokens+=response.usage?.input_tokens||0;outputTokens+=response.usage?.output_tokens||0;
   const uses=(response.content||[]).filter(b=>b.type==='tool_use');
   if(!uses.length){const answer=(response.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n\n');if(!answer){if(documents.length)return documentResult();throw new ChatError('The agent returned no answer. Try a narrower request.');}let presentation;try{presentation=requirePresentation(answer);}catch(error){if(error.code==='presentation_invalid'&&!repairing&&step<limit-1){repairing=true;messages.push({role:'assistant',content:response.content},{role:'user',content:'Repair only the final answer formatting as one complete JSON object with answer and view. Preserve the existing findings and action results. Do not search or perform any action. Keep it concise.'});continue;}if(documents.length)return documentResult();throw error;}return {...presentation,sources,research:searches>0,agent:true,actions,artifacts,documents,model,usage:{inputTokens,outputTokens,modelCalls:calls,searches},truncated:response.stop_reason==='max_tokens'};}
-  if(response.stop_reason==='max_tokens')throw new ChatError('Claude reached its response limit before an action was complete. Ask for a shorter report; no incomplete action was executed.');
-  if(step===limit-1||uses.length!==1||response.stop_reason!=='tool_use')throw new ChatError('Claude returned an incomplete action. Check Activity for completed steps, then try a narrower request.');
+  if(response.stop_reason==='max_tokens')throw new ChatError('Mistral reached its response limit before an action was complete. Ask for a shorter report; no incomplete action was executed.');
+  if(step===limit-1||uses.length!==1||response.stop_reason!=='tool_use')throw new ChatError('Mistral returned an incomplete action. Check Activity for completed steps, then try a narrower request.');
   const tool=uses[0];let output;let failed=false;
   onEvent({stage:'tool',message:tool.name.replaceAll('_',' '),step:calls});
   try{

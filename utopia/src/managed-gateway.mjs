@@ -1,3 +1,4 @@
+import {toMistralRequest,fromMistralResponse} from './app/mistral-protocol.mjs';
 // Hosted only. Site access remains owner-private; provider credentials never leave this service.
 export async function desktopGateway(request,env,{fetchImpl=fetch}={}){
  const url=new URL(request.url),route=url.pathname.split('/').at(-1);
@@ -5,7 +6,7 @@ export async function desktopGateway(request,env,{fetchImpl=fetch}={}){
  const relay=request.headers.get('x-utopia-relay');const trustedRelay=!!env.UTOPIA_RELAY_SECRET&&relay===env.UTOPIA_RELAY_SECRET;
  if(!trustedRelay&&!request.headers.get('oai-authenticated-user-id'))return reply({error:'Sign in to Utopia.'},401);
  if(request.headers.get('origin')&&request.headers.get('origin')!==url.origin)return reply({error:'Origin is not allowed.'},403);
- if(route==='status'&&request.method==='GET')return reply({connected:!!env.ANTHROPIC_API_KEY&&!!env.EXA_API_KEY});
+ if(route==='status'&&request.method==='GET')return reply({connected:!!env.NVIDIA_API_KEY&&!!env.EXA_API_KEY});
  if(request.method!=='POST')return reply({error:'Use POST.'},405);
  if(!['messages','search','voice','transcribe'].includes(route))return reply({error:'Unknown operation.'},404);
  if(!request.headers.get('content-type')?.startsWith('application/json'))return reply({error:'Send JSON.'},415);
@@ -26,12 +27,12 @@ export async function desktopGateway(request,env,{fetchImpl=fetch}={}){
   try{const bytes=Uint8Array.from(atob(body.audio),c=>c.charCodeAt(0));if(!bytes.length||bytes.length>100000)return reply({error:'Audio is empty or too large.'},400);const form=new FormData();form.append('file',new Blob([bytes],{type:contentType}),'speech.'+({'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'mp4','audio/mpeg':'mp3','audio/wav':'wav'}[contentType]));form.append('model_id','scribe_v2');const transcript=await fetchImpl('https://api.elevenlabs.io/v1/speech-to-text',{method:'POST',headers:{'xi-api-key':key},body:form,signal:AbortSignal.any([request.signal,AbortSignal.timeout(45000)])});if(!transcript.ok)return reply({error:'Speech could not be transcribed.'},502);const data=await transcript.json();if(typeof data.text!=='string'||!data.text.trim())return reply({error:'No speech was detected. Try again.'},422);return reply({text:data.text.slice(0,8000)});}catch{return reply({error:'Speech transcription is unavailable.'},502);}
  }
  if(route==='messages'){
-  if(!['claude-haiku-4-5-20251001','claude-sonnet-4-6'].includes(body?.model)||!Number.isInteger(body.max_tokens)||body.max_tokens<1||body.max_tokens>6000||!Array.isArray(body.messages)||!body.messages.length||body.messages.length>40)return reply({error:'Unsupported model request.'},400);
-  target='https://api.anthropic.com/v1/messages';key=env.ANTHROPIC_API_KEY;headers['anthropic-version']='2023-06-01';payload={model:body.model,max_tokens:body.max_tokens,messages:body.messages};for(const k of ['system','tools','tool_choice'])if(body[k]!==undefined)payload[k]=body[k];
+  if(!Number.isInteger(body?.max_tokens)||body.max_tokens<1||body.max_tokens>6000||!Array.isArray(body.messages)||!body.messages.length||body.messages.length>40)return reply({error:'Unsupported model request.'},400);
+  key=env.NVIDIA_API_KEY;target='https://integrate.api.nvidia.com/v1/chat/completions';payload=toMistralRequest(body);
  }else{
   if(typeof body?.query!=='string'||!body.query.trim()||body.query.length>2000||body.objective!==undefined&&(typeof body.objective!=='string'||body.objective.length>4000))return reply({error:'Invalid search.'},400);
   target='https://api.exa.ai/search';key=env.EXA_API_KEY;payload={query:body.query,type:'auto',contents:{highlights:true},...(body.objective?{objective:body.objective}:{})};
  }
- if(!key)return reply({error:'Utopia is temporarily unavailable.'},503);headers['x-api-key']=key;
- try{const upstream=await fetchImpl(target,{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.any([request.signal,AbortSignal.timeout(55000)])});if(!upstream.ok)return reply({error:'Utopia could not finish this step. Please try again.'},upstream.status===429?429:502);return reply(await upstream.json());}catch{return reply({error:'Utopia is temporarily unavailable.'},502);}
+ if(!key)return reply({error:'Utopia is temporarily unavailable.'},503);headers[route==='messages'?'authorization':'x-api-key']=route==='messages'?'Bearer '+key:key;
+ try{const upstream=await fetchImpl(target,{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.any([request.signal,AbortSignal.timeout(55000)])});if(!upstream.ok)return reply({error:'Utopia could not finish this step. Please try again.'},upstream.status===429?429:502);const data=await upstream.json();return reply(route==='messages'?fromMistralResponse(data):data);}catch{return reply({error:'Utopia is temporarily unavailable.'},502);}
 }

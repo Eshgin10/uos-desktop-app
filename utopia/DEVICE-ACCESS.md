@@ -52,7 +52,7 @@ these tests. Windows DPAPI and desktop behavior still need real-device verificat
 ran only after the user explicitly approved public access.
 
 Live HTTP validation passed after publication: anonymous device registration returned
-200, device status reported connected, Claude returned a real response, the downloaded
+200, device status reported connected, Mistral returned a real response, the downloaded
 0.10 installer matched the release hash/size, and revoking the test credential made
 subsequent status requests return 401. No API or device credential was logged. Windows
 UI/DPAPI and the installer handoff still require real-device validation.

@@ -38,7 +38,8 @@ function requirePresentation(raw) {
 }
 export const presentationResult=globalThis.UtopiaPresentation.parse;
 export {requirePresentation};
-export const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
+export const DEFAULT_MODEL = 'mistralai/mistral-large-4-1t-a52b';
+export const MISTRAL_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
 export class ChatError extends Error {
   constructor(message, status = 502, code = 'request_failed') { super(message); this.status = status; this.code = code; }
 }
@@ -90,22 +91,22 @@ function usageOf(response) { return {inputTokens: Number(response.usage?.input_t
 function textOf(response) { return (response.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n\n').trim(); }
 export async function answerChat(input, env, {fetchImpl = fetch, signal} = {}) {
   const {messages, research} = validateInput(input);
-  if(!env.ANTHROPIC_API_KEY) throw new ChatError('Claude is not configured. Set ANTHROPIC_API_KEY on the server or in the desktop environment.', 503);
+  if(!env.NVIDIA_API_KEY) throw new ChatError('Mistral is not configured. Add your NVIDIA API key in the menu or configure the hosted service.', 503);
   if(research && !env.EXA_API_KEY) throw new ChatError('Web research is not configured. Set EXA_API_KEY or turn Web research off.', 503);
-  const model = env.ANTHROPIC_MODEL || DEFAULT_MODEL;
+  const model = env.NVIDIA_MODEL || DEFAULT_MODEL;
   const system = systemPrompt(research)+"\n"+INTERFACE_PROMPT;
-  const callClaude = async (history, choice) => providerJSON('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: {'content-type':'application/json', 'x-api-key':env.ANTHROPIC_API_KEY, 'anthropic-version':'2023-06-01'},
-    body: JSON.stringify({model, max_tokens:4096, system, messages:history, ...(research ? {tools:[SEARCH_TOOL], tool_choice:choice} : {})})
-  }, 'Claude', fetchImpl, signal);
-  const first = await callClaude(messages, {type:'auto', disable_parallel_tool_use:true});
+  const callMistral = async (history, choice) => providerJSON(MISTRAL_ENDPOINT, {
+    method: 'POST', headers: {'content-type':'application/json'},
+    body: JSON.stringify({model, max_tokens:2048, system, messages:history, ...(research ? {tools:[SEARCH_TOOL], tool_choice:choice} : {})})
+  }, 'Mistral', fetchImpl, signal);
+  const first = await callMistral(messages, {type:'auto', disable_parallel_tool_use:true});
   const usage = usageOf(first);
   // Recover presentation only. Never repeat a search or a device action to fix formatting.
   const finish=async(response,history)=>{
     const raw=textOf(response);if(!raw)throw new ChatError('No response was returned. Please try again.',502,'empty_response');
     try{const result=requirePresentation(raw);if(needsVisual(result,messages))throw new ChatError(VISUAL_REPAIR,502,'visual_missing');if(deniesPosterDisplay(result))throw new ChatError(POSTER_REPAIR,502,'poster_capability');return result;}catch(error){
       if(!['presentation_invalid','poster_capability','visual_missing'].includes(error.code))throw error;
-      const repair=await callClaude([...history,{role:'assistant',content:raw},{role:'user',content:error.code==='visual_missing'?VISUAL_REPAIR:error.code==='poster_capability'?POSTER_REPAIR:'Arrange the existing result as one COMPLETE valid JSON object using the interface schema. Do not search or perform any action. Preserve evidence and uncertainty. Include at most 4 options, concise details, and a short answer. If the earlier result is incomplete, present only supported information and clearly say what is missing. No introduction, Markdown fences or text outside JSON.'}],{type:'none'});
+      const repair=await callMistral([...history,{role:'assistant',content:raw},{role:'user',content:error.code==='visual_missing'?VISUAL_REPAIR:error.code==='poster_capability'?POSTER_REPAIR:'Arrange the existing result as one COMPLETE valid JSON object using the interface schema. Do not search or perform any action. Preserve evidence and uncertainty. Include at most 4 options, concise details, and a short answer. If the earlier result is incomplete, present only supported information and clearly say what is missing. No introduction, Markdown fences or text outside JSON.'}],{type:'none'});
       const repairedUsage=usageOf(repair);usage.inputTokens+=repairedUsage.inputTokens;usage.outputTokens+=repairedUsage.outputTokens;
       try{return requirePresentation(textOf(repair));}catch(repairError){
         if(repairError.code!=='presentation_invalid')throw repairError;
@@ -117,13 +118,13 @@ export async function answerChat(input, env, {fetchImpl = fetch, signal} = {}) {
   const toolUses = (first.content || []).filter(b => b.type === 'tool_use');
   if(!research || !toolUses.length) {
     const answer = textOf(first);
-    if(!answer) throw new ChatError('Claude returned no answer. Please try again.');
+    if(!answer) throw new ChatError('Mistral returned no answer. Please try again.');
     return {...await finish(first,messages), sources:[], research:false, model, usage, truncated:first.stop_reason === 'max_tokens'};
   }
-  if(toolUses.length !== 1 || toolUses[0].name !== 'exa_search' || first.stop_reason !== 'tool_use') throw new ChatError('Claude could not prepare a web search. Please rephrase your question.');
+  if(toolUses.length !== 1 || toolUses[0].name !== 'exa_search' || first.stop_reason !== 'tool_use') throw new ChatError('Mistral could not prepare a web search. Please rephrase your question.');
   const tool = toolUses[0];
   const {query, objective} = tool.input || {};
-  if(typeof query !== 'string' || !query.trim() || query.length > 2000 || typeof objective !== 'string' || !objective.trim() || objective.length > 4096) throw new ChatError('Claude generated an invalid search. Please rephrase your question.');
+  if(typeof query !== 'string' || !query.trim() || query.length > 2000 || typeof objective !== 'string' || !objective.trim() || objective.length > 4096) throw new ChatError('Mistral generated an invalid search. Please rephrase your question.');
   const result = await providerJSON('https://api.exa.ai/search', {
     method:'POST', headers:{'content-type':'application/json', 'x-api-key':env.EXA_API_KEY},
     body:JSON.stringify({query, objective, type:'auto', contents:{highlights:true}})
@@ -137,11 +138,11 @@ export async function answerChat(input, env, {fetchImpl = fetch, signal} = {}) {
   const search = {query, objective, retrievedAt:new Date().toISOString(), count:sources.length};
   if(!sources.length) return {answer:'Exa did not return usable sources for this question. Try a more specific question or a different search term.', sources:[], search, research:true, model, usage};
   const next = [...messages, {role:'assistant', content:first.content}, {role:'user', content:[{type:'tool_result', tool_use_id:tool.id, content:JSON.stringify({sources, retrievedAt:search.retrievedAt})}]}];
-  const final = await callClaude(next, {type:'none'});
+  const final = await callMistral(next, {type:'none'});
   const finalUsage = usageOf(final);
   usage.inputTokens += finalUsage.inputTokens; usage.outputTokens += finalUsage.outputTokens;
   const answer = textOf(final);
-  if(!answer) throw new ChatError('Claude returned no answer after searching. Please try again.');
+  if(!answer) throw new ChatError('Mistral returned no answer after searching. Please try again.');
   return {...await finish(final,next), sources, search, research:true, model, usage, truncated:final.stop_reason === 'max_tokens'};
 }
 export {SEARCH_TOOL, providerJSON};

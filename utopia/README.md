@@ -1,7 +1,7 @@
 # Utopia / UOS 0.11 — Managed Windows agent
 
 One Electron interface and a private browser preview. Native context and actions
-run only in the Windows app; the web preview retains Claude + Exa research and
+run only in the Windows app; the web preview retains Mistral + Exa research and
 provides the actual Windows setup ZIP at `/downloads/UOS-Windows-Setup.zip`.
 
 ## Install on Windows
@@ -49,7 +49,7 @@ and other context remain in `%APPDATA%\UOS` and can be removed from the UI.
 
 ## Agent execution
 
-Claude Sonnet 4.6 uses a bounded tool loop: maximum eight model calls (up to 3,000
+Mistral uses a bounded tool loop: maximum eight model calls (up to 3,000
 output tokens each), two Exa searches, and a four-minute request timeout. Only tools
 from the fixed catalog are executable. Context-derived text is explicitly treated as
 untrusted data. Actions are logged; report success requires an actual verified file.
