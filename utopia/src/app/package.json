@@ -1,7 +1,7 @@
 {
   "name": "uos",
   "productName": "Utopia",
-  "version": "0.19.12",
+  "version": "0.1.0",
   "description": "A calmer personal environment, with context and useful actions",
   "main": "main.js",
   "author": "Utopia",

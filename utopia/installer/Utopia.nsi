@@ -18,11 +18,11 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 16
 BrandingText "Utopia - Your world, a little lighter"
-VIProductVersion "0.19.12.0"
+VIProductVersion "0.1.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "Utopia"
 VIAddVersionKey /LANG=1033 "FileDescription" "Utopia Setup"
-VIAddVersionKey /LANG=1033 "FileVersion" "0.19.12"
-VIAddVersionKey /LANG=1033 "ProductVersion" "0.19.12"
+VIAddVersionKey /LANG=1033 "FileVersion" "0.1.0"
+VIAddVersionKey /LANG=1033 "ProductVersion" "0.1.0"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Utopia"
 !define MUI_CUSTOMFUNCTION_GUIINIT ConfirmUpdateReady
 !define MUI_ABORTWARNING
@@ -122,7 +122,7 @@ Section "Utopia app and Chrome companion (required)" SEC_APP
   CreateShortcut "$SMPROGRAMS\Utopia\Utopia.lnk" "$INSTDIR\Runtime-45.3.2\electron.exe" '"$INSTDIR\app"' "$INSTDIR\app\assets\utopia.ico" 0
   CreateShortcut "$SMPROGRAMS\Utopia\Uninstall Utopia.lnk" "$INSTDIR\Uninstall Utopia.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Utopia" "DisplayName" "Utopia"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Utopia" "DisplayVersion" "0.19.12"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Utopia" "DisplayVersion" "0.1.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Utopia" "Publisher" "Utopia"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Utopia" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Utopia" "DisplayIcon" "$INSTDIR\app\assets\utopia.ico"
