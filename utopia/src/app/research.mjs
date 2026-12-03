@@ -38,7 +38,7 @@ function requirePresentation(raw) {
 }
 export const presentationResult=globalThis.UtopiaPresentation.parse;
 export {requirePresentation};
-export const DEFAULT_MODEL = 'mistralai/mistral-large-4-1t-a52b';
+export const DEFAULT_MODEL = 'nvidia/nemotron-3.5-bolt-e4b';
 export const MISTRAL_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
 export class ChatError extends Error {
   constructor(message, status = 502, code = 'request_failed') { super(message); this.status = status; this.code = code; }
