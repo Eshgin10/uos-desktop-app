@@ -27,9 +27,10 @@ if(release.version!==JSON.parse(read('src/app/package.json')).version||release.s
 for(const key of ['/','/index.html'])assets[key].body=assets[key].body.replaceAll('data-version>0.15.1','data-version>'+release.version);
 assets['/updates/latest.json']={body:JSON.stringify(release),type:'application/json; charset=utf-8'};
 for(const name of fs.readdirSync(new URL('src/app/assets',root))){
+ const assetPath=new URL('src/app/assets/'+name,root);if(!fs.statSync(assetPath).isFile())continue;
  const type=name.endsWith('.svg')?'image/svg+xml':name.endsWith('.webp')?'image/webp':name.endsWith('.ttf')?'font/ttf':name.endsWith('.css')?'text/css; charset=utf-8':'text/plain; charset=utf-8';
  const binary=/\.(webp|ttf)$/.test(name);
- const data=fs.readFileSync(new URL('src/app/assets/'+name,root));
+ const data=fs.readFileSync(assetPath);
  assets['/assets/'+name]={body:data.toString(binary?'base64':'utf8'),type,...(binary?{encoding:'base64'}:{})};
 }
 fs.rmSync(new URL('dist',root),{recursive:true,force:true});fs.mkdirSync(new URL('dist/server',root),{recursive:true});
