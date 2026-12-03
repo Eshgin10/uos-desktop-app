@@ -1,10 +1,5 @@
 # Utopia device service
 
-The desktop app never receives provider credentials. This service creates and revokes device credentials, applies per-device and global usage limits, and relays approved requests to the private Utopia service.
+This Cloudflare Worker is the standalone Utopia backend. It creates and revokes anonymous device credentials, applies per-device and global AI quotas, and calls NVIDIA Mistral, Exa, and ElevenLabs directly from encrypted Worker secrets. Provider credentials never reach the desktop app or GitHub.
 
-Before deploying this version:
-
-1. Apply `drizzle/0000_devices.sql` to the service database.
-2. Deploy with the existing `DB`, `RELAY_SECRET`, `SITE_SERVICE_TOKEN`, and `PRIVATE_SERVICE_ORIGIN` settings intact.
-
-The service does not connect to or manage third-party webpage-monitoring services.
+Bind a D1 database as `DB`, apply `drizzle/0000_devices.sql`, then configure the secrets listed in `.env.example`. The old ChatGPT Sites relay settings are not used.
