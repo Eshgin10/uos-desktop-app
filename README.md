@@ -20,6 +20,6 @@ The `.openai/hosting.json` files identify the existing Sites deployments; keep t
 
 Provider keys, relay secrets and hosting credentials are deliberately absent. Configure `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` as server-side environment secrets for both hosted voice services. Never embed provider keys in the Windows app or commit them to Git. See `.env.example`, `MANAGED-SERVICE.md`, `DEVICE-ACCESS.md` and `device-service/src/service.mjs` for configuration.
 
-The app currently points to the existing hosted device service. New hosting requires updating the service origin deliberately. Existing installer builds are unsigned. Reinstalling resets active app context and permissions; user files and saved reports remain.
+The app points to the Cloudflare Worker device service. Provider credentials are Cloudflare secrets; the desktop source and installer contain none. Existing installer builds are unsigned. Reinstalling resets active app context and permissions; user files and saved reports remain.
 
 This is a clean source snapshot, without the original hosting Git history or local user data. Development should stay focused: group small changes, run relevant checks, and package releases when ready to test.

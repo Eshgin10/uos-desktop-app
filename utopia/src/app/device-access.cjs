@@ -1,5 +1,7 @@
 const fs=require('node:fs/promises'),path=require('node:path');
-const SERVICE_ORIGIN='https://utopia-device-service.hushedessay8.chatgpt.site';
+// Cloudflare Workers hosts the public device service. Provider credentials stay
+// server-side as Cloudflare secrets and are never included in the desktop app.
+const SERVICE_ORIGIN='https://utopia-device-service-staging.eshginpersonal.workers.dev';
 class DeviceAccess{
  constructor({dir,fetchImpl=fetch,encrypt,decrypt,secure}){this.file=path.join(dir,'device.encrypted');this.fetch=fetchImpl;this.encrypt=encrypt;this.decrypt=decrypt;this.secure=secure;this.token=null;this.activating=null;}
  async init(){try{const d=JSON.parse(this.decrypt(await fs.readFile(this.file)));if(d.consentVersion===1&&/^[a-f0-9]{64}$/.test(d.token))this.token=d.token;}catch{}return this;}
