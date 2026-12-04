@@ -10,10 +10,10 @@ function startBridge({token,store,browserJobs,port=43127}){
   if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return finish(401,{error:'Pairing token is incorrect.'});
   if(req.method!=='POST'||!['/context/page','/browser/poll','/browser/status','/browser/clipboard','/browser/result'].includes(req.url))return finish(404,{error:'Not found.'});
   if(!req.headers['content-type']?.startsWith('application/json'))return finish(415,{error:'JSON required.'});
-  try{let body='',bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>100000){finish(413,{error:'Page is too large.'});req.destroy();return;}body+=chunk.toString('utf8');}const input=JSON.parse(body);let result;
+  try{let body='',bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>250000){finish(413,{error:'Page is too large.'});req.destroy();return;}body+=chunk.toString('utf8');}const input=JSON.parse(body);let result;
  if(req.url==='/context/page')result=await store.sharePage(input);
  else if(!browserJobs)return finish(503,{error:'Browser actions unavailable.'});
- else if(req.url==='/browser/poll')result={job:browserJobs.poll(input.enabled)};
+ else if(req.url==='/browser/poll')result={job:browserJobs.poll(input.enabled,input.workspaceEnabled)};
  else if(req.url==='/browser/status')result={active:browserJobs.active(input.id)};
  else if(req.url==='/browser/clipboard')result=browserJobs.clipboard(input.id);
  else result=browserJobs.complete(input.id,input.result);

@@ -26,17 +26,25 @@
   if(!parsed){const recovered=recoverTrips(raw);if(recovered)return parse(JSON.stringify(recovered));return typeof raw==='string'&&!/^[\s`]*\{|["'](?:answer|view|sections)["']\s*:|\\"(?:answer|view)\\"/.test(raw)&&raw.trim()!=='null'?{answer:raw,view:null}:failure();}
  const text=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
  const answer=text(parsed?.answer,8000);const v=parsed?.view;
- if(!answer&&parsed?.sections){const recovered={answer:'Here are the travel options.',view:{kind:'trips',title:text(parsed.title,120)||'Travel options',origin:parsed.origin,destination:parsed.destination,date:parsed.date,sections:parsed.sections}};return parse(JSON.stringify(recovered));}
+ if(!answer&&parsed?.sections){
+  const hasTravelCue=Boolean(parsed.kind==='trips'||text(parsed.origin,120)||text(parsed.destination,120)||text(parsed.departure,100)||text(parsed.arrival,100)||(Array.isArray(parsed.sections)&&parsed.sections.some(s=>Array.isArray(s?.items)&&s.items.some(i=>text(i?.departure,100)||text(i?.arrival,100)))));
+  const recovered=hasTravelCue
+   ?{answer:'Here are the travel options.',view:{kind:'trips',title:text(parsed.title,120)||'Travel options',origin:parsed.origin,destination:parsed.destination,date:parsed.date,sections:parsed.sections}}
+   :{answer:'Here is the overview.',view:{kind:'overview',title:text(parsed.title,120)||'Overview',summary:text(parsed.summary,600),sections:parsed.sections,followups:parsed.followups}};
+  return parse(JSON.stringify(recovered));
+ }
  if(!answer)return {answer:'I couldn’t finish arranging that. Please try again.',view:null};
  const followups=Array.isArray(v?.followups)?v.followups.slice(0,3).map(t=>text(t,180)).filter(Boolean):[];
- const base=v?{kind:v.kind,title:text(v.title,120),summary:text(v.summary,600),followups}:null;
+ const stats=Array.isArray(v?.stats)?v.stats.slice(0,4).map(s=>({value:text(s?.value,40),label:text(s?.label,60),...(text(s?.meta,60)?{meta:text(s.meta,60)}:{})})).filter(s=>s.value&&s.label):[];
+ const base=v?{kind:v.kind,title:text(v.title,120),summary:text(v.summary,600),...(stats.length?{stats}:{}),followups}:null;
  if(v?.kind==='reply')return {answer,view:{...base,sections:[]}};
  if(base?.title&&v.kind==='table'&&Array.isArray(v.columns)&&Array.isArray(v.rows)){
   const columns=v.columns.slice(0,6).map(c=>text(c,80));const rows=v.rows.slice(0,24).filter(Array.isArray).map(row=>columns.map((_,i)=>typeof row[i]==='number'&&Number.isFinite(row[i])?String(row[i]):text(row[i],240)));
   if(columns.length>=2&&columns.every(Boolean)&&rows.length)return {answer,view:{...base,sections:[],columns,rows}};
  }
  if(base?.title&&v.kind==='chart'&&Array.isArray(v.series)){
-  const series=v.series.slice(0,16).filter(d=>d&&text(d.label,100)&&typeof d.value==='number'&&Number.isFinite(d.value)&&Math.abs(d.value)<=1e12).map(d=>({label:text(d.label,100),value:d.value,...(Number.isInteger(d.sourceId)?{sourceId:d.sourceId}:{})}));
+  const toNum=val=>{if(typeof val==='number'&&Number.isFinite(val))return val;if(typeof val!=='string')return NaN;const s=val.trim().replace(/^[€£$]\s*/,'').replace(/\s*%$/,'').replace(/,/g,'');return /^-?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN;};
+  const series=v.series.slice(0,16).map(d=>{const label=text(d?.label||d?.name,100),value=toNum(d?.value);return label&&Number.isFinite(value)&&Math.abs(value)<=1e12?{label,value,...(Number.isInteger(d?.sourceId)?{sourceId:d.sourceId}:{})}:null;}).filter(Boolean);
   if(series.length)return {answer,view:{...base,sections:[],unit:text(v.unit,40),series}};
  }
  if(base?.title&&v.kind==='diagram'&&Array.isArray(v.nodes)&&Array.isArray(v.edges)){
@@ -44,10 +52,19 @@
   const edges=v.edges.slice(0,12).filter(e=>e&&ids.has(e.from)&&ids.has(e.to)&&e.from!==e.to).map(e=>({from:e.from,to:e.to,label:text(e.label,100)}));
   if(nodes.length>1&&edges.length)return {answer,view:{...base,sections:[],nodes,edges}};
  }
- if(!v||!['trips','plan','comparison','research','checklist','overview','icons','process','gallery'].includes(v.kind)||!text(v.title,120)||!Array.isArray(v.sections))return {answer,view:null};
- const sections=v.sections.slice(0,4).map(s=>({title:text(s?.title,120),items:Array.isArray(s?.items)?s.items.slice(0,v.kind==='trips'?16:6).map(i=>({...(v.kind==='trips'?Object.fromEntries(['departure','arrival','duration','price'].map(k=>[k,text(i?.[k],100)])):{}),...(v.kind==='trips'&&Number.isInteger(i?.sourceId)?{sourceId:i.sourceId}:{}),...(v.kind==='icons'?{icon:['ticket','compass','note','spark','cursor'].includes(i?.icon)?i.icon:'spark',action:text(i?.action,400)}:{}),...(v.kind==='gallery'?{wikipediaTitle:text(i?.wikipediaTitle,180)}:{}),label:text(i?.label,180),detail:text(i?.detail,1600),meta:text(i?.meta,100)})).filter(i=>i.label):[]})).filter(s=>s.items.length);
+ if(base?.title&&v.kind==='inbox'&&Array.isArray(v.emails)){
+  const emails=v.emails.slice(0,12).map(e=>({id:text(e?.id,120),threadId:text(e?.threadId,120),from:text(e?.from,180),to:text(e?.to,180),subject:text(e?.subject,220)||'(No subject)',date:text(e?.date,100),summary:text(e?.summary,600),body:text(e?.body,6000),sentBody:text(e?.sentBody,6000),status:['needs_reply','draft','sent','info'].includes(e?.status)?e.status:'info'})).filter(e=>e.from||e.subject);
+  if(emails.length)return {answer,view:{...base,sections:[],emails}};
+ }
+ if(!v)return {answer,view:null};
+ const effectiveKind=v.kind==='table'&&!(Array.isArray(v.columns)&&v.columns.length>=2&&Array.isArray(v.rows)&&v.rows.length)&&Array.isArray(v.sections)&&v.sections.length?'comparison':v.kind;
+ if(!['trips','plan','comparison','research','checklist','overview','icons','process','gallery'].includes(effectiveKind)||!text(v.title,120)||!Array.isArray(v.sections))return {answer,view:null};
+ const sections=v.sections.slice(0,4).map(s=>({title:text(s?.title,120),items:Array.isArray(s?.items)?s.items.slice(0,effectiveKind==='trips'?16:6).map(i=>{
+  const rawDetail=typeof i?.detail==='string'&&i.detail.trim()?i.detail:typeof i?.description==='string'&&i.description.trim()?i.description:typeof i?.reason==='string'&&i.reason.trim()?i.reason:Array.isArray(i?.items)?i.items.filter(x=>typeof x==='string').join(' · '):'';
+  return {...(effectiveKind==='trips'?Object.fromEntries(['departure','arrival','duration','price'].map(k=>[k,text(i?.[k],100)])):{}),...(effectiveKind==='trips'&&Number.isInteger(i?.sourceId)?{sourceId:i.sourceId}:{}),...(effectiveKind==='icons'?{icon:['ticket','compass','note','spark','cursor'].includes(i?.icon)?i.icon:'spark',action:text(i?.action,400)}:{}),...(effectiveKind==='gallery'?{wikipediaTitle:text(i?.wikipediaTitle,180)}:{}),label:text(i?.label||i?.title||i?.name||i?.role,180),detail:text(rawDetail,1600),meta:text(i?.meta||i?.subtitle||i?.category,100)};
+ }).filter(i=>i.label):[]})).filter(s=>s.items.length);
  if(!sections.length)return {answer,view:null};
- return {answer,view:{...(v.kind==='trips'?Object.fromEntries(['origin','destination','date'].map(k=>[k,text(v[k],120)])):{}),kind:v.kind,title:text(v.title,120),summary:text(v.summary,600),sections,followups:Array.isArray(v.followups)?v.followups.slice(0,3).map(t=>text(t,180)).filter(Boolean):[]}};
+ return {answer,view:{...(effectiveKind==='trips'?Object.fromEntries(['origin','destination','date'].map(k=>[k,text(v[k],120)])):{}),kind:effectiveKind,title:text(v.title,120),summary:text(v.summary,600),...(stats.length?{stats}:{}),sections,followups:Array.isArray(v.followups)?v.followups.slice(0,3).map(t=>text(t,180)).filter(Boolean):[]}};
 }
 
  function salvageAnswer(raw){

@@ -5,6 +5,7 @@
   "description": "Work in explicitly allowed Chrome and Notion tabs with your local Utopia app.",
   "permissions": [
     "activeTab",
+    "tabs",
     "scripting",
     "storage",
     "alarms"

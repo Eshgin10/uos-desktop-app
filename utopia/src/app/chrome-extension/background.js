@@ -1,4 +1,4 @@
-importScripts('tab-control.js','browser-actions.js');
+importScripts('tab-control.js','workspace-apps.js','browser-actions.js');
 async function capture(tabId,watch){
  const {token}=await chrome.storage.local.get('token');if(!token)throw Error('Paste the pairing token from UOS first.');
  const tab=await chrome.tabs.get(tabId);if(!/^https?:\/\//.test(tab.url||''))throw Error('Open a normal website first.');

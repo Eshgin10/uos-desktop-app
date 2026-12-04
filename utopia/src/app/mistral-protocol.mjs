@@ -14,7 +14,9 @@ export function toMistralRequest(request){
  }
  const tools=Array.isArray(request.tools)&&request.tools.length?request.tools.map(tool=>({type:'function',function:{name:tool.name,description:cleanText(tool.description),parameters:tool.input_schema||{type:'object',properties:{}}}})):undefined;
  const choice=request.tool_choice?.type==='none'?'none':request.tool_choice?.type==='tool'?{type:'function',function:{name:request.tool_choice.name}}:request.tool_choice?.type==='any'?'required':'auto';
- return {model:cleanText(request.model)||'nvidia/nemotron-3.5-bolt-e4b',messages,max_tokens:Math.max(1,Math.min(4096,Number(request.max_tokens)||2048)),temperature:0.35,...(tools?{tools}:{}),...(tools?{tool_choice:choice}:{})};
+ const model=cleanText(request.model)||'nvidia/nemotron-3.5-bolt-e4b';
+ const nemotronNoThink=/nemotron/i.test(model)&&request.thinking!==true;
+ return {model,messages,max_tokens:Math.max(1,Math.min(4096,Number(request.max_tokens)||2048)),temperature:0.35,...(nemotronNoThink?{chat_template_kwargs:{enable_thinking:false}}:{}),...(tools?{tools}:{}),...(tools?{tool_choice:choice}:{}),...(request.disable_parallel_tool_use?{parallel_tool_calls:false}:{})};
 }
 export function fromMistralResponse(response){
  const choice=response?.choices?.[0]||{},message=choice.message||{},blocks=[];

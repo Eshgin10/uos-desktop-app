@@ -1,0 +1,614 @@
+{
+  "device-service/build.mjs": {
+    "mtime": 1796272113.8696487,
+    "seen": 1796272449.9505374,
+    "ast_hash": "c2e473d8cc2c05e4b014fa3cc41d1eeb",
+    "semantic_hash": "c2e473d8cc2c05e4b014fa3cc41d1eeb"
+  },
+  "device-service/drizzle/0000_devices.sql": {
+    "mtime": 1795926673.1296997,
+    "seen": 1796272449.950555,
+    "ast_hash": "6ba6245f007e5b95c7c450ca999238a0",
+    "semantic_hash": "6ba6245f007e5b95c7c450ca999238a0"
+  },
+  "device-service/drizzle/meta/_journal.json": {
+    "mtime": 1795926673.1296997,
+    "seen": 1796272449.9505625,
+    "ast_hash": "6ee54fd19eeed2faadbbc4e5b2de0949",
+    "semantic_hash": "6ee54fd19eeed2faadbbc4e5b2de0949"
+  },
+  "device-service/package.json": {
+    "mtime": 1795926673.131701,
+    "seen": 1796272449.9505668,
+    "ast_hash": "f8138c8add455ac9b5a9b7bf01240e59",
+    "semantic_hash": "f8138c8add455ac9b5a9b7bf01240e59"
+  },
+  "device-service/src/mistral-protocol.mjs": {
+    "mtime": 1796272113.870647,
+    "seen": 1796272449.9505703,
+    "ast_hash": "033c0fbde04bac65c31d0a845484869e",
+    "semantic_hash": "033c0fbde04bac65c31d0a845484869e"
+  },
+  "device-service/src/service.mjs": {
+    "mtime": 1796272113.8716455,
+    "seen": 1796272449.9505727,
+    "ast_hash": "18c14c7e4daaa261632cff052e658249",
+    "semantic_hash": "18c14c7e4daaa261632cff052e658249"
+  },
+  "device-service/tests/service.test.mjs": {
+    "mtime": 1796272113.8736482,
+    "seen": 1796272449.9505763,
+    "ast_hash": "9622f0b374d1b9786846385787e9b0f0",
+    "semantic_hash": "9622f0b374d1b9786846385787e9b0f0"
+  },
+  "utopia/build.mjs": {
+    "mtime": 1796272113.8798726,
+    "seen": 1796272449.9505794,
+    "ast_hash": "463ebb3b19c3310915798b60a714fde2",
+    "semantic_hash": "463ebb3b19c3310915798b60a714fde2"
+  },
+  "utopia/downloads/release.json": {
+    "mtime": 1796272113.8808746,
+    "seen": 1796272449.9505823,
+    "ast_hash": "33e3c5ace988c2d5d60f127d7066df09",
+    "semantic_hash": "33e3c5ace988c2d5d60f127d7066df09"
+  },
+  "utopia/installer/install-runtime.ps1": {
+    "mtime": 1795926673.1427033,
+    "seen": 1796272449.9505854,
+    "ast_hash": "84e1152dbc949ee346ad10ccc382204a",
+    "semantic_hash": "84e1152dbc949ee346ad10ccc382204a"
+  },
+  "utopia/installer/sign-release.ps1": {
+    "mtime": 1795926673.1437051,
+    "seen": 1796272449.9505885,
+    "ast_hash": "82fd3d5f50f12adb84a8c033b61239a0",
+    "semantic_hash": "82fd3d5f50f12adb84a8c033b61239a0"
+  },
+  "utopia/package.json": {
+    "mtime": 1795926673.1446998,
+    "seen": 1796272449.9505925,
+    "ast_hash": "7b542abc71f949f9fb4d74430bf53022",
+    "semantic_hash": "7b542abc71f949f9fb4d74430bf53022"
+  },
+  "utopia/scripts/dev.mjs": {
+    "mtime": 1795926673.145701,
+    "seen": 1796272449.950595,
+    "ast_hash": "b99ac38b1f467b6acee5936a2016103e",
+    "semantic_hash": "b99ac38b1f467b6acee5936a2016103e"
+  },
+  "utopia/scripts/package-release.mjs": {
+    "mtime": 1795926673.145701,
+    "seen": 1796272449.9505973,
+    "ast_hash": "217a2e5d483b5f0eb39dfcb4f87305a5",
+    "semantic_hash": "217a2e5d483b5f0eb39dfcb4f87305a5"
+  },
+  "utopia/scripts/release-utils.mjs": {
+    "mtime": 1795926673.1467025,
+    "seen": 1796272449.9506,
+    "ast_hash": "991b49c148a660f4d590770e40ead46c",
+    "semantic_hash": "991b49c148a660f4d590770e40ead46c"
+  },
+  "utopia/setup/setup.ps1": {
+    "mtime": 1795926673.148703,
+    "seen": 1796272449.9506023,
+    "ast_hash": "fab4a70c2bd5822524eb1c4d69ef2abe",
+    "semantic_hash": "fab4a70c2bd5822524eb1c4d69ef2abe"
+  },
+  "utopia/src/app/adaptive.js": {
+    "mtime": 1795926673.1507,
+    "seen": 1796272449.950605,
+    "ast_hash": "d670d12673d97bd5e3ffe8a1cbc46653",
+    "semantic_hash": "d670d12673d97bd5e3ffe8a1cbc46653"
+  },
+  "utopia/src/app/asset-library.js": {
+    "mtime": 1795926673.1507,
+    "seen": 1796272449.9506073,
+    "ast_hash": "85410b8fb31f956aeb8507dfccacddc6",
+    "semantic_hash": "85410b8fb31f956aeb8507dfccacddc6"
+  },
+  "utopia/src/app/background-review.cjs": {
+    "mtime": 1795926673.229733,
+    "seen": 1796272449.9506102,
+    "ast_hash": "f91feb1d602d2ae34bc155c724214097",
+    "semantic_hash": "f91feb1d602d2ae34bc155c724214097"
+  },
+  "utopia/src/app/browser-jobs.cjs": {
+    "mtime": 1795926673.2307405,
+    "seen": 1796272449.9506128,
+    "ast_hash": "c2b2d00a4f198921729b22c8e0154aa2",
+    "semantic_hash": "c2b2d00a4f198921729b22c8e0154aa2"
+  },
+  "utopia/src/app/chrome-bridge.cjs": {
+    "mtime": 1795926673.2307405,
+    "seen": 1796272449.950615,
+    "ast_hash": "b4264f5e3e2e605b92d0afd4cc7909b7",
+    "semantic_hash": "b4264f5e3e2e605b92d0afd4cc7909b7"
+  },
+  "utopia/src/app/chrome-extension/background.js": {
+    "mtime": 1795926673.2317407,
+    "seen": 1796272449.9506178,
+    "ast_hash": "5d9a314c52f84bbcb46c77fa8a5f54ba",
+    "semantic_hash": "5d9a314c52f84bbcb46c77fa8a5f54ba"
+  },
+  "utopia/src/app/chrome-extension/browser-actions.js": {
+    "mtime": 1795926673.2333474,
+    "seen": 1796272449.9506216,
+    "ast_hash": "5e6b4866f8a82f8289b591c891302b82",
+    "semantic_hash": "5e6b4866f8a82f8289b591c891302b82"
+  },
+  "utopia/src/app/chrome-extension/manifest.json": {
+    "mtime": 1795926673.2343552,
+    "seen": 1796272449.9506242,
+    "ast_hash": "e3c066130a56fa0f2178a81b745ae51e",
+    "semantic_hash": "e3c066130a56fa0f2178a81b745ae51e"
+  },
+  "utopia/src/app/chrome-extension/popup.js": {
+    "mtime": 1795926673.237357,
+    "seen": 1796272449.9506269,
+    "ast_hash": "24adfd8efb78c3b57fd6ce8e32aff247",
+    "semantic_hash": "24adfd8efb78c3b57fd6ce8e32aff247"
+  },
+  "utopia/src/app/chrome-extension/tab-control.js": {
+    "mtime": 1795926673.2383575,
+    "seen": 1796272449.9506297,
+    "ast_hash": "cc89023cc2ec5dcb695e6b9979422548",
+    "semantic_hash": "cc89023cc2ec5dcb695e6b9979422548"
+  },
+  "utopia/src/app/context-store.cjs": {
+    "mtime": 1795926673.239356,
+    "seen": 1796272449.9506323,
+    "ast_hash": "dc6ddf27e188e3c188ee10a3fb27046f",
+    "semantic_hash": "dc6ddf27e188e3c188ee10a3fb27046f"
+  },
+  "utopia/src/app/coordinator.mjs": {
+    "mtime": 1796272113.8838727,
+    "seen": 1796272449.9506347,
+    "ast_hash": "afa6d1671a1f8f422b8aacd32535b55e",
+    "semantic_hash": "afa6d1671a1f8f422b8aacd32535b55e"
+  },
+  "utopia/src/app/dashboard.js": {
+    "mtime": 1796272113.8853807,
+    "seen": 1796272449.9506376,
+    "ast_hash": "3daec1729acfe4043d947f316602c376",
+    "semantic_hash": "3daec1729acfe4043d947f316602c376"
+  },
+  "utopia/src/app/desktop-agent.mjs": {
+    "mtime": 1796272113.8873963,
+    "seen": 1796272449.9506402,
+    "ast_hash": "10f01b517615e907ba862b62477f012e",
+    "semantic_hash": "10f01b517615e907ba862b62477f012e"
+  },
+  "utopia/src/app/device-access.cjs": {
+    "mtime": 1796272113.8883994,
+    "seen": 1796272449.9506433,
+    "ast_hash": "62d85d3feb9fd7c13ac7fb6738eb45f0",
+    "semantic_hash": "62d85d3feb9fd7c13ac7fb6738eb45f0"
+  },
+  "utopia/src/app/gallery.js": {
+    "mtime": 1795926673.2423573,
+    "seen": 1796272449.9506454,
+    "ast_hash": "89ddb83b8e5eea517d6614a92a8a1ffa",
+    "semantic_hash": "89ddb83b8e5eea517d6614a92a8a1ffa"
+  },
+  "utopia/src/app/install-reset.cjs": {
+    "mtime": 1795926673.2433572,
+    "seen": 1796272449.9506483,
+    "ast_hash": "cc267013e470b7a60f4428854326da9d",
+    "semantic_hash": "cc267013e470b7a60f4428854326da9d"
+  },
+  "utopia/src/app/main.js": {
+    "mtime": 1796272113.8919086,
+    "seen": 1796272449.9506512,
+    "ast_hash": "2455b86e2c7ddfaa15500b81a78c9155",
+    "semantic_hash": "2455b86e2c7ddfaa15500b81a78c9155"
+  },
+  "utopia/src/app/managed-client.cjs": {
+    "mtime": 1796272113.893363,
+    "seen": 1796272449.9506538,
+    "ast_hash": "4df798b31d8c8b9c03063df1f67d3f6a",
+    "semantic_hash": "4df798b31d8c8b9c03063df1f67d3f6a"
+  },
+  "utopia/src/app/mistral-protocol.mjs": {
+    "mtime": 1796272113.8948927,
+    "seen": 1796272449.9506564,
+    "ast_hash": "b6f043a74b566db553b86269e8b93e02",
+    "semantic_hash": "b6f043a74b566db553b86269e8b93e02"
+  },
+  "utopia/src/app/onboarding.js": {
+    "mtime": 1796272113.8969011,
+    "seen": 1796272449.950659,
+    "ast_hash": "bac378557581a28886790ec71aaa31a9",
+    "semantic_hash": "bac378557581a28886790ec71aaa31a9"
+  },
+  "utopia/src/app/package.json": {
+    "mtime": 1796272113.8989015,
+    "seen": 1796272449.950662,
+    "ast_hash": "d0a21e97212447d5566cff0f837f9311",
+    "semantic_hash": "d0a21e97212447d5566cff0f837f9311"
+  },
+  "utopia/src/app/preload.js": {
+    "mtime": 1796272113.8999004,
+    "seen": 1796272449.9506645,
+    "ast_hash": "73abd65e5194138ffa46092518175494",
+    "semantic_hash": "73abd65e5194138ffa46092518175494"
+  },
+  "utopia/src/app/presentation.js": {
+    "mtime": 1795926673.2483552,
+    "seen": 1796272449.9506676,
+    "ast_hash": "3cc05f62ba5ad135a5e57f3bc7044c41",
+    "semantic_hash": "3cc05f62ba5ad135a5e57f3bc7044c41"
+  },
+  "utopia/src/app/renderer.js": {
+    "mtime": 1795926673.249358,
+    "seen": 1796272449.9506698,
+    "ast_hash": "fef8b8883e156b626ac687a1cce34f3c",
+    "semantic_hash": "fef8b8883e156b626ac687a1cce34f3c"
+  },
+  "utopia/src/app/research.mjs": {
+    "mtime": 1796272113.9009013,
+    "seen": 1796272449.9506724,
+    "ast_hash": "31d57a030383c5e8dd8f52fe1f26054f",
+    "semantic_hash": "31d57a030383c5e8dd8f52fe1f26054f"
+  },
+  "utopia/src/app/task-journal.cjs": {
+    "mtime": 1795926673.252357,
+    "seen": 1796272449.9506752,
+    "ast_hash": "bec9f807caa8860ed20a97f3cb9aaf8d",
+    "semantic_hash": "bec9f807caa8860ed20a97f3cb9aaf8d"
+  },
+  "utopia/src/app/update-handoff.cjs": {
+    "mtime": 1795926673.2533576,
+    "seen": 1796272449.950679,
+    "ast_hash": "17caa3fca86a8071dd4bdb97e43ef3e0",
+    "semantic_hash": "17caa3fca86a8071dd4bdb97e43ef3e0"
+  },
+  "utopia/src/app/updater.cjs": {
+    "mtime": 1795926673.2543564,
+    "seen": 1796272449.9506814,
+    "ast_hash": "92778962742c0b6f1145e80abe3e01cd",
+    "semantic_hash": "92778962742c0b6f1145e80abe3e01cd"
+  },
+  "utopia/src/app/updates.js": {
+    "mtime": 1795926673.2543564,
+    "seen": 1796272449.950684,
+    "ast_hash": "4bd92261d7f4aff984650a97e195c56d",
+    "semantic_hash": "4bd92261d7f4aff984650a97e195c56d"
+  },
+  "utopia/src/landing/landing.js": {
+    "mtime": 1795926673.260361,
+    "seen": 1796272449.9506867,
+    "ast_hash": "fb5a516c9695ee66b0b1da02dd83af00",
+    "semantic_hash": "fb5a516c9695ee66b0b1da02dd83af00"
+  },
+  "utopia/src/managed-gateway.mjs": {
+    "mtime": 1796272113.9054153,
+    "seen": 1796272449.950689,
+    "ast_hash": "6873afc6de4d8c6e19dea6fd18f50440",
+    "semantic_hash": "6873afc6de4d8c6e19dea6fd18f50440"
+  },
+  "utopia/src/worker.mjs": {
+    "mtime": 1795926673.262362,
+    "seen": 1796272449.9506917,
+    "ast_hash": "0358f2e9f584bd61680db0e17b3a7e1a",
+    "semantic_hash": "0358f2e9f584bd61680db0e17b3a7e1a"
+  },
+  "utopia/tests/agent.test.mjs": {
+    "mtime": 1795926673.262362,
+    "seen": 1796272449.9506943,
+    "ast_hash": "983794c3045d118d1fdb0c17c960f180",
+    "semantic_hash": "983794c3045d118d1fdb0c17c960f180"
+  },
+  "utopia/tests/background-review.test.cjs": {
+    "mtime": 1795926673.2633622,
+    "seen": 1796272449.9506967,
+    "ast_hash": "20a9c9b39416893bc767f94dde49ea4b",
+    "semantic_hash": "20a9c9b39416893bc767f94dde49ea4b"
+  },
+  "utopia/tests/browser-extension.test.cjs": {
+    "mtime": 1795926673.2643633,
+    "seen": 1796272449.9506996,
+    "ast_hash": "7e5a7d42815edeca49fbe49bf4626bba",
+    "semantic_hash": "7e5a7d42815edeca49fbe49bf4626bba"
+  },
+  "utopia/tests/browser-jobs.test.cjs": {
+    "mtime": 1795926673.2653613,
+    "seen": 1796272449.9507017,
+    "ast_hash": "27ffed50a975d81b07ed1108c79611a9",
+    "semantic_hash": "27ffed50a975d81b07ed1108c79611a9"
+  },
+  "utopia/tests/coordinator.test.mjs": {
+    "mtime": 1795926673.2663608,
+    "seen": 1796272449.9507043,
+    "ast_hash": "8f6027062b69b84c08f929e680c29070",
+    "semantic_hash": "8f6027062b69b84c08f929e680c29070"
+  },
+  "utopia/tests/dashboard.test.cjs": {
+    "mtime": 1795926673.2663608,
+    "seen": 1796272449.950707,
+    "ast_hash": "f5df9ea505b786823015994817c3c98e",
+    "semantic_hash": "f5df9ea505b786823015994817c3c98e"
+  },
+  "utopia/tests/device-access.test.cjs": {
+    "mtime": 1795926673.2673597,
+    "seen": 1796272449.9507096,
+    "ast_hash": "769082e16e767fc7cb78d4d56d2f8f3b",
+    "semantic_hash": "769082e16e767fc7cb78d4d56d2f8f3b"
+  },
+  "utopia/tests/install-reset.test.cjs": {
+    "mtime": 1795926673.2683618,
+    "seen": 1796272449.9507117,
+    "ast_hash": "69845914de93b1b583e7f751f859bd48",
+    "semantic_hash": "69845914de93b1b583e7f751f859bd48"
+  },
+  "utopia/tests/managed-service.test.mjs": {
+    "mtime": 1795926673.2683618,
+    "seen": 1796272449.9507143,
+    "ast_hash": "9b7a8d5d5594d054f4178d3f129c8582",
+    "semantic_hash": "9b7a8d5d5594d054f4178d3f129c8582"
+  },
+  "utopia/tests/onboarding.test.cjs": {
+    "mtime": 1795926673.2693634,
+    "seen": 1796272449.9507172,
+    "ast_hash": "c42b81f3f869bc994574b7c765f4eecb",
+    "semantic_hash": "c42b81f3f869bc994574b7c765f4eecb"
+  },
+  "utopia/tests/presentation.test.mjs": {
+    "mtime": 1795926673.2713609,
+    "seen": 1796272449.9507198,
+    "ast_hash": "fdb6de6da64a107cd883159890db9ccc",
+    "semantic_hash": "fdb6de6da64a107cd883159890db9ccc"
+  },
+  "utopia/tests/research.test.mjs": {
+    "mtime": 1795926673.2713609,
+    "seen": 1796272449.950722,
+    "ast_hash": "1a1e043a433fcb41988a153aed52db7b",
+    "semantic_hash": "1a1e043a433fcb41988a153aed52db7b"
+  },
+  "utopia/tests/tab-control.test.cjs": {
+    "mtime": 1795926673.2713609,
+    "seen": 1796272449.9507246,
+    "ast_hash": "16e2b007b5b6520875fd3c5c84075b3d",
+    "semantic_hash": "16e2b007b5b6520875fd3c5c84075b3d"
+  },
+  "utopia/tests/ui.test.cjs": {
+    "mtime": 1795926673.272869,
+    "seen": 1796272449.950727,
+    "ast_hash": "2a299a88fd27730463d91c1fea04b087",
+    "semantic_hash": "2a299a88fd27730463d91c1fea04b087"
+  },
+  "utopia/tests/update-handoff.test.cjs": {
+    "mtime": 1795926673.2738786,
+    "seen": 1796272449.9507298,
+    "ast_hash": "1db019afa3eba7de56eccf3730225342",
+    "semantic_hash": "1db019afa3eba7de56eccf3730225342"
+  },
+  "utopia/tests/update-ui.test.cjs": {
+    "mtime": 1795926673.2738786,
+    "seen": 1796272449.9507327,
+    "ast_hash": "f4c771ed17bde1299d2bfb8aeb223bb7",
+    "semantic_hash": "f4c771ed17bde1299d2bfb8aeb223bb7"
+  },
+  "utopia/tests/updater.test.cjs": {
+    "mtime": 1796272113.906415,
+    "seen": 1796272449.9507353,
+    "ast_hash": "3b269fe2f0e08bd8f3ec7426cbe78a77",
+    "semantic_hash": "3b269fe2f0e08bd8f3ec7426cbe78a77"
+  },
+  "utopia/tests/windows-foundation.test.cjs": {
+    "mtime": 1795926673.275878,
+    "seen": 1796272449.9507382,
+    "ast_hash": "4f54c597577a8520a1a305df5320c75c",
+    "semantic_hash": "4f54c597577a8520a1a305df5320c75c"
+  },
+  "AGENTS.md": {
+    "mtime": 1796272113.8644884,
+    "seen": 1796272449.950741,
+    "ast_hash": "f7e9585fbb0563a6981316e916d44061",
+    "semantic_hash": "f7e9585fbb0563a6981316e916d44061"
+  },
+  "README.md": {
+    "mtime": 1796272113.866646,
+    "seen": 1796272449.950744,
+    "ast_hash": "5a402ba17e25b97da0324db9ceb2dd8c",
+    "semantic_hash": "5a402ba17e25b97da0324db9ceb2dd8c"
+  },
+  "device-service/README.md": {
+    "mtime": 1796272113.8686461,
+    "seen": 1796272449.950746,
+    "ast_hash": "619ca33a5a565505e704b3c69bac7e16",
+    "semantic_hash": "619ca33a5a565505e704b3c69bac7e16"
+  },
+  "utopia/DESKTOP-CONTROL.md": {
+    "mtime": 1795926673.1347,
+    "seen": 1796272449.950749,
+    "ast_hash": "be45cdd45b267d164266fa0b70bc2cc8",
+    "semantic_hash": "be45cdd45b267d164266fa0b70bc2cc8"
+  },
+  "utopia/DEVICE-ACCESS.md": {
+    "mtime": 1796272113.8758724,
+    "seen": 1796272449.9507515,
+    "ast_hash": "535ad57d9ca75231627d2d6d0ca264cf",
+    "semantic_hash": "535ad57d9ca75231627d2d6d0ca264cf"
+  },
+  "utopia/MANAGED-SERVICE.md": {
+    "mtime": 1795926673.1367042,
+    "seen": 1796272449.9507544,
+    "ast_hash": "4451578e005f46c2ac3af44bbc5c4e6b",
+    "semantic_hash": "4451578e005f46c2ac3af44bbc5c4e6b"
+  },
+  "utopia/README.md": {
+    "mtime": 1796272113.8778727,
+    "seen": 1796272449.9507568,
+    "ast_hash": "da5f212bf94f4b4c90e4612b5fb7f50c",
+    "semantic_hash": "da5f212bf94f4b4c90e4612b5fb7f50c"
+  },
+  "utopia/UPDATES.md": {
+    "mtime": 1795926673.1387012,
+    "seen": 1796272449.950759,
+    "ast_hash": "867083b8ef6bdff96aefbd4745209b1c",
+    "semantic_hash": "867083b8ef6bdff96aefbd4745209b1c"
+  },
+  "utopia/installer/README.md": {
+    "mtime": 1795926673.1417027,
+    "seen": 1796272449.9507616,
+    "ast_hash": "8d9b33f0387885b65967b0af4cda4ff8",
+    "semantic_hash": "8d9b33f0387885b65967b0af4cda4ff8"
+  },
+  "utopia/setup/READ ME.txt": {
+    "mtime": 1795926673.147702,
+    "seen": 1796272449.9507637,
+    "ast_hash": "09bd1d5c5fd9d6f66b411b9c1e5a9622",
+    "semantic_hash": "09bd1d5c5fd9d6f66b411b9c1e5a9622"
+  },
+  "utopia/src/app/assets/DM-Sans-OFL.txt": {
+    "mtime": 1795926673.1517,
+    "seen": 1796272449.9507666,
+    "ast_hash": "5d80d8b71643fc638d4b8b1f3ded7c6f",
+    "semantic_hash": "5d80d8b71643fc638d4b8b1f3ded7c6f"
+  },
+  "utopia/src/app/assets/Instrument-Serif-OFL.txt": {
+    "mtime": 1795926673.1527019,
+    "seen": 1796272449.9507692,
+    "ast_hash": "9c690b84b5ea3a2d0eabec4610c38458",
+    "semantic_hash": "9c690b84b5ea3a2d0eabec4610c38458"
+  },
+  "utopia/src/app/chrome-extension/popup.html": {
+    "mtime": 1795926673.2363572,
+    "seen": 1796272449.950772,
+    "ast_hash": "e651be7fe3f466f826ae900014624f48",
+    "semantic_hash": "e651be7fe3f466f826ae900014624f48"
+  },
+  "utopia/src/app/index.html": {
+    "mtime": 1796272113.8903995,
+    "seen": 1796272449.9507744,
+    "ast_hash": "8472666b544cb26c0c72190f1b2de6ac",
+    "semantic_hash": "8472666b544cb26c0c72190f1b2de6ac"
+  },
+  "utopia/src/landing/index.html": {
+    "mtime": 1795926673.2593615,
+    "seen": 1796272449.9507773,
+    "ast_hash": "8ea2f991afb9691b4d260114f6cb2205",
+    "semantic_hash": "8ea2f991afb9691b4d260114f6cb2205"
+  },
+  "utopia/src/app/assets/boot-background.jpg": {
+    "mtime": 1795926673.1547034,
+    "seen": 1796272449.9507804,
+    "ast_hash": "80e5a8da42f41ce7cb0d89c3ad9fee12",
+    "semantic_hash": "80e5a8da42f41ce7cb0d89c3ad9fee12"
+  },
+  "utopia/src/app/assets/icon-compass.svg": {
+    "mtime": 1795926673.1647031,
+    "seen": 1796272449.950783,
+    "ast_hash": "3f5cf734c567dbd250c501b845f8c458",
+    "semantic_hash": "3f5cf734c567dbd250c501b845f8c458"
+  },
+  "utopia/src/app/assets/icon-cursor.svg": {
+    "mtime": 1795926673.1657033,
+    "seen": 1796272449.9507854,
+    "ast_hash": "538200559071ae3768358a69e1c24990",
+    "semantic_hash": "538200559071ae3768358a69e1c24990"
+  },
+  "utopia/src/app/assets/icon-note.svg": {
+    "mtime": 1795926673.1667054,
+    "seen": 1796272449.9507878,
+    "ast_hash": "b46ab62e7186e75ca2d3fe13bd8fce5c",
+    "semantic_hash": "b46ab62e7186e75ca2d3fe13bd8fce5c"
+  },
+  "utopia/src/app/assets/icon-spark.svg": {
+    "mtime": 1795926673.1667054,
+    "seen": 1796272449.9507933,
+    "ast_hash": "17b317d269edd1be2ce7785d87ea55d0",
+    "semantic_hash": "17b317d269edd1be2ce7785d87ea55d0"
+  },
+  "utopia/src/app/assets/icon-ticket.svg": {
+    "mtime": 1795926673.1677034,
+    "seen": 1796272449.950796,
+    "ast_hash": "afda9946ece216a795089b07c596c45f",
+    "semantic_hash": "afda9946ece216a795089b07c596c45f"
+  },
+  "utopia/src/app/assets/library/city.png": {
+    "mtime": 1795926673.1747012,
+    "seen": 1796272449.950798,
+    "ast_hash": "fe1254adf52bba696f7683be632431ea",
+    "semantic_hash": "fe1254adf52bba696f7683be632431ea"
+  },
+  "utopia/src/app/assets/library/document.png": {
+    "mtime": 1795926673.1807015,
+    "seen": 1796272449.9508007,
+    "ast_hash": "0b6ff7a273253edd0f7b60a10d217201",
+    "semantic_hash": "0b6ff7a273253edd0f7b60a10d217201"
+  },
+  "utopia/src/app/assets/library/food.png": {
+    "mtime": 1795926673.1877017,
+    "seen": 1796272449.9508035,
+    "ast_hash": "d7bbe3fe7b1a4aa745cec15f8413fbe4",
+    "semantic_hash": "d7bbe3fe7b1a4aa745cec15f8413fbe4"
+  },
+  "utopia/src/app/assets/library/ideas.png": {
+    "mtime": 1795926673.1927009,
+    "seen": 1796272449.9508066,
+    "ast_hash": "726ddfc43487ad5165bcf87a178a03ff",
+    "semantic_hash": "726ddfc43487ad5165bcf87a178a03ff"
+  },
+  "utopia/src/app/assets/library/next-steps.png": {
+    "mtime": 1795926673.1987102,
+    "seen": 1796272449.9508088,
+    "ast_hash": "af014f963b99f4112b29529c377d7f0c",
+    "semantic_hash": "af014f963b99f4112b29529c377d7f0c"
+  },
+  "utopia/src/app/assets/library/transport.png": {
+    "mtime": 1795926673.2047102,
+    "seen": 1796272449.9508114,
+    "ast_hash": "8a7522b28388ac580b06699c90159311",
+    "semantic_hash": "8a7522b28388ac580b06699c90159311"
+  },
+  "utopia/src/app/assets/library/travel.png": {
+    "mtime": 1795926673.2097087,
+    "seen": 1796272449.950814,
+    "ast_hash": "a62796ff613fba3ef42bb3e853bee517",
+    "semantic_hash": "a62796ff613fba3ef42bb3e853bee517"
+  },
+  "utopia/src/app/assets/library/writing.png": {
+    "mtime": 1795926673.2152257,
+    "seen": 1796272449.9508164,
+    "ast_hash": "7bff778092ae606209f2728173cc8586",
+    "semantic_hash": "7bff778092ae606209f2728173cc8586"
+  },
+  "utopia/src/app/assets/meadow.webp": {
+    "mtime": 1795926673.2172267,
+    "seen": 1796272449.950819,
+    "ast_hash": "6231c43b61b88281c3ba36e0bc76cbc5",
+    "semantic_hash": "6231c43b61b88281c3ba36e0bc76cbc5"
+  },
+  "utopia/src/app/assets/paper-grain.svg": {
+    "mtime": 1795926673.2192252,
+    "seen": 1796272449.9508214,
+    "ast_hash": "60241a4d05746e09bef3a17b9c12d74d",
+    "semantic_hash": "60241a4d05746e09bef3a17b9c12d74d"
+  },
+  "utopia/src/app/assets/utopia-app-icon.png": {
+    "mtime": 1795926673.2212257,
+    "seen": 1796272449.950824,
+    "ast_hash": "938b9a5e91db07100f5d9ad102cb7dc3",
+    "semantic_hash": "938b9a5e91db07100f5d9ad102cb7dc3"
+  },
+  "utopia/src/app/assets/utopia-mark.png": {
+    "mtime": 1795926673.2272248,
+    "seen": 1796272449.9508266,
+    "ast_hash": "0c661dae441e3c2ab47f617043da4f8f",
+    "semantic_hash": "0c661dae441e3c2ab47f617043da4f8f"
+  },
+  "utopia/src/landing/hero.jpg": {
+    "mtime": 1795926673.2583594,
+    "seen": 1796272449.9508293,
+    "ast_hash": "4eec6d2190b5ba688a5b6fa54fbef4c9",
+    "semantic_hash": "4eec6d2190b5ba688a5b6fa54fbef4c9"
+  },
+  "utopia/src/app/assets/boot-start.mp3": {
+    "mtime": 1795926673.1567018,
+    "seen": 1796272449.9508317,
+    "ast_hash": "e16e67f13c28653380f212ceaaa6b9ae",
+    "semantic_hash": "e16e67f13c28653380f212ceaaa6b9ae"
+  }
+}

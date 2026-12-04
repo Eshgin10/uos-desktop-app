@@ -1,5 +1,5 @@
 const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
-const EFFECTS=new Set(['browser_act','open_file','create_google_doc','save_report','edit_file','undo_edit','add_reminder','remember_fact','open_app','open_website','open_browser_window']);
+const EFFECTS=new Set(['browser_act','open_file','create_google_doc','save_report','edit_file','undo_edit','add_reminder','remember_fact','open_app','open_website','open_browser_window','mail_send_reply','set_fact','delete_fact','create_workflow','update_workflow','complete_workflow','abandon_workflow','add_record','amend_record']);
 function fingerprint(tool,args){const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;return crypto.createHash('sha256').update(tool+'\n'+JSON.stringify(canonical(args))).digest('hex');}
 class TaskJournal{
  constructor(dir){this.file=path.join(dir,'tasks.json');this.tasks=[];this.active=new Set();this.queue=Promise.resolve();}

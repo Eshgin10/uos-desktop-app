@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { watch } from 'node:fs';
+import { readdirSync, statSync, watch } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,8 @@ const require = createRequire(import.meta.url);
 const electron = require('electron');
 const rendererScripts = new Set([
   'adaptive.js',
+  'asset-library.js',
+  'browser-app.js',
   'dashboard.js',
   'gallery.js',
   'onboarding.js',
@@ -17,6 +19,7 @@ const rendererScripts = new Set([
   'renderer.js',
   'updates.js',
 ]);
+const IGNORED_EXT = /\.(?:log|sqlite(?:-wal|-shm)?|tmp|wal|shm)$/i;
 
 function isRendererFile(file) {
   return file === 'index.html'
@@ -81,11 +84,42 @@ function restartElectron(file) {
   }, 180);
 }
 
+const lastMtime = new Map();
+function isWatchedBackendFile(file) {
+  return Boolean(file)
+    && !file.startsWith('chrome-extension/')
+    && !IGNORED_EXT.test(file)
+    && !isRendererFile(file);
+}
+function seedMtimes(dir, prefix = '') {
+  try {
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      const rel = prefix ? `${prefix}/${ent.name}` : ent.name;
+      if (ent.isDirectory()) {
+        if (rel !== 'chrome-extension') seedMtimes(path.join(dir, ent.name), rel);
+      } else if (isWatchedBackendFile(rel)) {
+        try {
+          lastMtime.set(rel, statSync(path.join(dir, ent.name)).mtimeMs);
+        } catch {}
+      }
+    }
+  } catch {}
+}
+seedMtimes(appRoot);
+
 const watcher = watch(appRoot, { recursive: true }, (_event, filename) => {
   if (!filename) return;
   const file = filename.toString().replaceAll('\\', '/');
-  if (file.startsWith('chrome-extension/')) return;
-  if (isRendererFile(file)) return;
+  if (!isWatchedBackendFile(file)) return;
+  const fullPath = path.join(appRoot, file);
+  let mtime;
+  try {
+    mtime = statSync(fullPath).mtimeMs;
+  } catch {
+    return;
+  }
+  if (lastMtime.get(file) === mtime) return;
+  lastMtime.set(file, mtime);
   restartElectron(file);
 });
 watcher.on('error', error => {

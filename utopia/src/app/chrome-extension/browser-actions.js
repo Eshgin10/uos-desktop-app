@@ -43,9 +43,12 @@ let browserBusy=false;
 async function pollBrowserTasks(){
  if(browserBusy)return;browserBusy=true;
  try{
-  const enabled=await browserAllowed()||(typeof controlledTabs==='function'&&(await controlledTabs()).length>0);const {job}=await bridgeRequest('/browser/poll',{enabled});if(!job)return;
+  const wsEnabled=typeof workspaceAllowed==='function'&&await workspaceAllowed();
+  const enabled=await browserAllowed()||wsEnabled||(typeof controlledTabs==='function'&&(await controlledTabs()).length>0);
+  const {job}=await bridgeRequest('/browser/poll',{enabled,workspaceEnabled:wsEnabled});if(!job)return;
   let result;
-  if(['browser_tabs','browser_read','browser_act'].includes(job.type)){try{result=await controlTabJob(job);}catch(error){result={status:'needs_review',verified:false,message:error.message};}}
+  if(['gmail_list','gmail_read','gmail_send_reply','web_app_read'].includes(job.type)){try{result=await runWorkspaceJob(job);}catch(error){result={status:'needs_review',verified:false,source:'chrome-companion',message:error.message};}}
+  else if(['browser_tabs','browser_read','browser_act'].includes(job.type)){try{result=await controlTabJob(job);}catch(error){result={status:'needs_review',verified:false,message:error.message};}}
   else if(job.type==='create_google_doc')result=await createGoogleDoc(job);
   else if(job.type==='open_browser_window'){await activeJob(job.id);const u=new URL(job.args.url);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error('Invalid web address.');await chrome.windows.create({url:u.href,focused:true,type:'normal'});result={status:'opened'};}
   else result={verified:false,status:'needs_review',message:'Unsupported browser action.'};
@@ -60,7 +63,13 @@ chrome.alarms.create('utopia-browser',{periodInMinutes:.5});
 // Recover an interrupted task as uncertain, never create a second document.
 (async()=>{const {activeDocumentTask}=await chrome.storage.session.get('activeDocumentTask');if(activeDocumentTask){try{const tab=await chrome.tabs.get(activeDocumentTask.tabId);await bridgeRequest('/browser/result',{id:activeDocumentTask.id,result:{verified:false,status:'needs_review',url:tab.url,message:'The browser companion restarted. Review this document before retrying.'}});}catch{}await chrome.storage.session.remove('activeDocumentTask');}await pollBrowserTasks();})();
 
-// Local polling while a tab is explicitly granted; no model calls are made here.
+// Local polling while workspace access or a tab is explicitly granted; no model calls are made here.
 let controlPollTimer;
-async function startControlPolling(){if(controlPollTimer||typeof controlledTabs!=='function'||!(await controlledTabs()).length)return;controlPollTimer=setTimeout(async()=>{controlPollTimer=null;await pollBrowserTasks();await startControlPolling();},2000);}
-if(typeof controlledTabs==='function')startControlPolling();
+async function startControlPolling(){
+ if(controlPollTimer)return;
+ const hasTabs=typeof controlledTabs==='function'&&(await controlledTabs()).length>0;
+ const hasWs=typeof workspaceAllowed==='function'&&await workspaceAllowed();
+ if(!hasTabs&&!hasWs)return;
+ controlPollTimer=setTimeout(async()=>{controlPollTimer=null;await pollBrowserTasks();await startControlPolling();},1500);
+}
+startControlPolling();

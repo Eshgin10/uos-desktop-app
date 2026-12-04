@@ -12,5 +12,8 @@
   "devDependencies": {
     "electron": "^45.3.2",
     "jsdom": "^31.0.1"
+  },
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.81.0"
   }
 }

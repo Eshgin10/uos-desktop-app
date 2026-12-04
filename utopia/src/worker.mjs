@@ -6,6 +6,11 @@ const securityHeaders = {
   'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; connect-src 'self' https://en.wikipedia.org; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'"
 };
 function jsonResponse(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...securityHeaders,'Content-Type':'application/json; charset=utf-8'}});}
+function encodeAudioBase64(bytes){
+  const chunks=[];
+  for(let i=0;i<bytes.length;i+=0x8000)chunks.push(String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)));
+  return btoa(chunks.join(''));
+}
 async function readBody(request,maxBytes=65536){
   if(Number(request.headers.get('content-length')||0)>maxBytes)throw new ChatError('Request is too large.',413);
   const reader=request.body?.getReader();if(!reader)throw new ChatError('Missing request body.',400);
@@ -21,7 +26,7 @@ export default {
     if(url.pathname==='/api/voice'){
       if(request.method!=='POST')return jsonResponse({error:'Use POST for voice.'},405);
       const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return jsonResponse({error:'Request origin is not allowed.'},403);
-      try{const body=await readBody(request);if(typeof body?.text!=='string'||!body.text.trim()||body.text.length>1600)return jsonResponse({error:'Text is empty or too long.'},400);if(!env.ELEVENLABS_API_KEY||!env.ELEVENLABS_VOICE_ID)return jsonResponse({error:'Voice is not configured.'},503);const audio=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(env.ELEVENLABS_VOICE_ID)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':env.ELEVENLABS_API_KEY,'content-type':'application/json','accept':'audio/mpeg'},body:JSON.stringify({text:body.text,model_id:'eleven_multilingual_v2'}),signal:AbortSignal.any([request.signal,AbortSignal.timeout(30000)])});if(!audio.ok)return jsonResponse({error:'Voice generation failed.'},502);const bytes=new Uint8Array(await audio.arrayBuffer());let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return jsonResponse({audio:btoa(binary),contentType:'audio/mpeg'});}catch(error){return jsonResponse({error:'Voice generation is unavailable.'},502);}
+      try{const body=await readBody(request);if(typeof body?.text!=='string'||!body.text.trim()||body.text.length>1600)return jsonResponse({error:'Text is empty or too long.'},400);if(!env.ELEVENLABS_API_KEY||!env.ELEVENLABS_VOICE_ID)return jsonResponse({error:'Voice is not configured.'},503);const audio=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(env.ELEVENLABS_VOICE_ID)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':env.ELEVENLABS_API_KEY,'content-type':'application/json','accept':'audio/mpeg'},body:JSON.stringify({text:body.text,model_id:'eleven_multilingual_v2'}),signal:AbortSignal.any([request.signal,AbortSignal.timeout(30000)])});if(!audio.ok)return jsonResponse({error:'Voice generation failed.'},502);const bytes=new Uint8Array(await audio.arrayBuffer());return jsonResponse({audio:encodeAudioBase64(bytes),contentType:'audio/mpeg'});}catch(error){return jsonResponse({error:'Voice generation is unavailable.'},502);}
     }
     if(url.pathname==='/api/transcribe'){
       if(request.method!=='POST')return jsonResponse({error:'Use POST for transcription.'},405);
