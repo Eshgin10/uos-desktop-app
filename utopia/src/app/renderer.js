@@ -48,24 +48,21 @@ function renderExportControls(article,m){
    wrap.append(b);
   }
   article.append(wrap);
+  return;
  }
- if(m.role==='assistant'&&!m.welcome&&(m.text||m.view)){
+ const requestedFormats=Array.isArray(m.view?.exportFormats)?m.view.exportFormats:[];
+ if(m.role==='assistant'&&!m.welcome&&requestedFormats.length){
+  const labels={pdf:'PDF',docx:'Word',pptx:'Slides',xlsx:'Excel',csv:'CSV',md:'MD',txt:'TXT',html:'HTML',json:'JSON'};
   const bar=document.createElement('div');bar.className='export-bar';
-  const formats=[
-   {id:'pdf',label:'PDF'},
-   {id:'docx',label:'Word'},
-   {id:'pptx',label:'Slides'},
-   {id:'xlsx',label:'Excel'},
-   {id:'md',label:'MD'}
-  ];
-  for(const fmt of formats){
+  for(const id of requestedFormats){
+   const label=labels[id]||id.toUpperCase();
    const btn=document.createElement('button');btn.type='button';btn.className='export-chip';
-   btn.title=`Download as ${fmt.label} (.${fmt.id})`;
-   btn.append(makeFileIconSvg(fmt.id));
-   const txt=document.createElement('span');txt.textContent=fmt.label;btn.append(txt);
+   btn.title=`Download as ${label} (.${id})`;
+   btn.append(makeFileIconSvg(id));
+   const txt=document.createElement('span');txt.textContent=label;btn.append(txt);
    btn.addEventListener('click',async()=>{
     btn.disabled=true;const prev=txt.textContent;txt.textContent='Saving…';
-    const res=await window.desktop.action('exportMessageFile',{format:fmt.id,message:{text:m.text||'',view:m.view||null,sources:m.sources||[]}});
+    const res=await window.desktop.action('exportMessageFile',{format:id,message:{text:m.text||'',view:m.view||null,sources:m.sources||[]}});
     btn.disabled=false;
     if(res?.ok){txt.textContent='Saved ✓';setTimeout(()=>{txt.textContent=prev;},2200);}
     else{txt.textContent=prev;}
@@ -86,11 +83,23 @@ refreshWorkspace();
 function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,145)+'px';send.disabled=!prompt.value.trim()||!!controller;stopButton.hidden=!controller;send.hidden=!!controller;const newChatBtn=document.querySelector('#new-chat');if(newChatBtn)newChatBtn.disabled=!!controller;}
 function historyForRequest(){
  const selected=[];let size=0;
+ let includedActiveView=false;
  for(const m of [...messages].reverse()){
   let content=m.text.slice(0,8000);
   if(m.role==='assistant'&&m.view){
-   const summary=`[view: ${m.view.kind||'view'}${m.view.title?' — '+m.view.title:''}]`;
-   content=content?`${content.slice(0,7800)}\n${summary}`:summary;
+   let viewNote=`[view: ${m.view.kind||'view'}${m.view.title?' — '+m.view.title:''}]`;
+   if(!includedActiveView&&m.view.kind!=='reply'){
+    includedActiveView=true;
+    const snap={kind:m.view.kind,title:m.view.title,summary:m.view.summary};
+    if(Array.isArray(m.view.columns))snap.columns=m.view.columns;
+    if(Array.isArray(m.view.rows))snap.rows=m.view.rows.slice(0,24);
+    if(Array.isArray(m.view.series))snap.series=m.view.series.slice(0,16);
+    if(Array.isArray(m.view.sections)&&m.view.sections.length){
+     snap.sections=m.view.sections.slice(0,4).map(s=>({title:s.title,items:(s.items||[]).slice(0,6).map(i=>({label:i.label,meta:i.meta,detail:String(i.detail||'').slice(0,100)}))}));
+    }
+    viewNote=`[active_view: ${JSON.stringify(snap).slice(0,2200)}]`;
+   }
+   content=content?`${content.slice(0,6200)}\n${viewNote}`:viewNote;
   }
   if(selected.length>=12||size+content.length>24000)break;
   selected.unshift({role:m.role,content});size+=content.length;
@@ -103,11 +112,30 @@ const START_CUES=["One second, I'm checking that for you","Let me dig into this 
 async function submitRequest(override){if(controller)return;removeTransient();controller=new AbortController();const active=controller;showConversation();const pending=document.createElement('div');pending.className='pending';pending.setAttribute('role','status');const initialCue=START_CUES[(startCueIdx++)%START_CUES.length];pending.textContent=initialCue;messagesEl.append(pending);messagesEl.scrollTop=messagesEl.scrollHeight;status.textContent='';resize();
  if(voiceMode){voiceLastCue='';voiceLastCueAt=0;speakProgressCue(initialCue);}
  try{const latest=[...messages].reverse().find(m=>m.role==='user');if(latest&&!latest.requestId){latest.requestId=crypto.randomUUID();save();}const input=override?.messages?override:{messages:historyForRequest(),research:true,agent:false,requestId:latest?.requestId};let data;if(window.desktop?.chat){data=await window.desktop.chat(input);if(data.error)throw Error(data.error);}else{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal:active.signal});try{data=await r.json()}catch{throw Error('Unavailable')}if(!r.ok)throw Error(data.error||'Unavailable');}
-  if(active.signal.aborted)return;if(data.error&&/arrang|format/i.test(data.error))data={answer:'I could not display the results in their usual layout. Your request is saved; please try again.',view:{kind:'reply',title:'',summary:'',sections:[],followups:[]},taskId:data.taskId};else if(data.error)throw Error(data.error);if(typeof data.answer!=='string'||!data.answer.trim())throw Error('No answer');let presentation=data.view?{answer:data.answer,view:data.view}:globalThis.UtopiaPresentation.parse(data.answer);if(presentation.presentationFailed){const recovered=globalThis.UtopiaPresentation.salvageAnswer(data.answer);presentation={answer:recovered||'I retrieved your request, but could not format the answer. Please try again.',view:{kind:'reply',title:'',summary:'',sections:[],followups:[]}};}const reply={role:'assistant',text:presentation.answer,sources:cleanSources(data.sources),research:!!data.research,agent:!!data.agent,artifacts:data.artifacts||[],documents:Array.isArray(data.documents)?data.documents:[],edits:Array.isArray(data.edits)?data.edits:[],truncated:!!data.truncated,view:presentation.view||null,taskId:data.taskId,taskStatus:data.taskStatus};messages.push(reply);messages=messages.slice(-100);removeTransient();refreshWorkspace();save();if(voiceMode)speakInVoice(reply.text);
+  if(active.signal.aborted)return;if(data.error&&/arrang|format/i.test(data.error))data={answer:'I could not display the results in their usual layout. Your request is saved; please try again.',view:{kind:'reply',title:'',summary:'',sections:[],followups:[]},taskId:data.taskId};else if(data.error)throw Error(data.error);if(typeof data.answer!=='string'||!data.answer.trim())throw Error('No answer');let presentation=data.view?{answer:data.answer,view:data.view}:globalThis.UtopiaPresentation.parse(data.answer);if(presentation.presentationFailed){const recovered=globalThis.UtopiaPresentation.salvageAnswer(data.answer);presentation={answer:recovered||'I retrieved your request, but could not format the answer. Please try again.',view:{kind:'reply',title:'',summary:'',sections:[],followups:[]}};}  const prevAssistant=[...messages].reverse().find(m=>m.role==='assistant'&&m.view&&m.view.kind!=='reply');
+  const activeArticle=messagesEl.querySelector('.message.assistant:last-of-type');
+  const canPatch=!!(
+   presentation.view?.updateMode==='patch'&&
+   prevAssistant&&
+   prevAssistant.view?.kind===presentation.view?.kind&&
+   activeArticle?.querySelector('.adaptive-surface')
+  );
+  const reply={role:'assistant',text:presentation.answer,sources:cleanSources(data.sources),research:!!data.research,agent:!!data.agent,artifacts:data.artifacts||[],documents:Array.isArray(data.documents)?data.documents:[],edits:Array.isArray(data.edits)?data.edits:[],truncated:!!data.truncated,view:presentation.view||null,taskId:data.taskId,taskStatus:data.taskStatus};
+  if(canPatch){
+   const prevIdx=messages.lastIndexOf(prevAssistant);
+   if(prevIdx>=0)messages[prevIdx]=reply;else messages.push(reply);
+   messages=messages.slice(-100);
+   removeTransient();
+   patchWorkspaceInPlace(activeArticle,prevAssistant,reply);
+   save();
+   if(voiceMode)speakInVoice(reply.text);
+  }else{
+   messages.push(reply);messages=messages.slice(-100);removeTransient();refreshWorkspace();save();if(voiceMode)speakInVoice(reply.text);
+  }
  }catch(e){if(active.signal.aborted)return;removeTransient();const msg=friendlyError(e.message||'');const box=document.createElement('div');box.className='request-error';box.setAttribute('role','alert');const p=document.createElement('p');p.textContent=msg;const retry=document.createElement('button');retry.type='button';retry.textContent='Try again';retry.addEventListener('click',submitRequest);box.append(p,retry);messagesEl.append(box);messagesEl.scrollTop=messagesEl.scrollHeight;if(voiceMode)speakInVoice(msg);}
  finally{if(controller===active){controller=null;pending.remove();status.textContent='';resize();prompt.focus();}}
 }
-prompt.addEventListener('input',resize);document.querySelector('#chat-form').addEventListener('submit',e=>{e.preventDefault();if(voiceMode&&!voiceAutoSubmitting){finishVoiceAndSend({keepVoice:true});return;}const text=prompt.value.trim();if(!text||controller)return;const m={role:'user',text};messages.push(m);refreshWorkspace();save();prompt.value='';submitRequest();});prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.querySelector('#chat-form').requestSubmit();}});
+prompt.addEventListener('input',resize);document.querySelector('#chat-form').addEventListener('submit',e=>{e.preventDefault();if(voiceMode&&!voiceAutoSubmitting){finishVoiceAndSend({keepVoice:true});return;}const text=prompt.value.trim();if(!text||controller)return;const m={role:'user',text};const hasActiveSurface=!!messagesEl.querySelector('.message.assistant .adaptive-surface');messages.push(m);if(hasActiveSurface){const userAns=messagesEl.querySelector('.message.user .answer');if(userAns)userAns.textContent=text;}else{refreshWorkspace();}save();prompt.value='';submitRequest();});prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.querySelector('#chat-form').requestSubmit();}});
 stopButton.addEventListener('click',()=>{controller?.abort();window.desktop?.cancelChat?.();controller=null;removeTransient();status.textContent='Stopped. We can pick this up later.';resize();prompt.focus();});
 const FALLBACK_BRIEFING={greeting:'Hey',headline:"What's up?",hasPending:false,items:[],suggestions:[]};
 function submitBriefingPrompt(text){const clean=String(text||'').trim();if(!clean||controller)return;prompt.value=clean;document.querySelector('#chat-form').requestSubmit();}
@@ -205,6 +233,157 @@ function refreshWorkspace(){
  const earlier=messages.slice(0,Math.max(0,start));document.querySelector('#past-work').hidden=!earlier.length;
  for(const m of earlier){const p=document.createElement('p');p.className='history-'+m.role;p.textContent=m.text;past.append(p);}
  messages.slice(Math.max(0,start)).forEach(renderMessage);messagesEl.scrollTop=0;
+}
+function typeWithCursor(el,fullText,sources=[],{delay=0,speed=16}={}){
+ const text=String(fullText??'');
+ el.replaceChildren();
+ const span=document.createElement('span');
+ const cursor=document.createElement('span');cursor.className='edit-cursor';cursor.setAttribute('aria-hidden','true');
+ el.append(span,cursor);
+ let i=0;
+ const step=()=>{
+  if(!el.isConnected)return;
+  if(i>=text.length){
+   cursor.remove();
+   el.replaceChildren();
+   appendInline(el,text,sources);
+   return;
+  }
+  const chunk=Math.max(1,Math.ceil(text.length/28));
+  i=Math.min(text.length,i+chunk);
+  span.textContent=text.slice(0,i);
+  setTimeout(step,speed);
+ };
+ setTimeout(step,delay);
+}
+function patchWorkspaceInPlace(article,prevMsg,nextMsg){
+ const prevV=prevMsg?.view||{};
+ const nextV=globalThis.UtopiaPresentation.resolve(nextMsg?.view)||nextMsg?.view||{};
+ const workspace=article.querySelector('.workspace');
+ if(!workspace)return;
+ const h2=workspace.querySelector(':scope > h2');
+ if(h2&&typeof nextV.title==='string'&&nextV.title!==prevV.title)typeWithCursor(h2,nextV.title,nextMsg.sources||[],{speed:14});
+ const sumEl=workspace.querySelector(':scope > .workspace-summary');
+ if(sumEl&&typeof nextV.summary==='string'&&nextV.summary!==prevV.summary)typeWithCursor(sumEl,nextV.summary,nextMsg.sources||[],{speed:12});
+ const lead=workspace.querySelector(':scope > .visual-answer');
+ if(lead&&nextMsg.text!==prevMsg.text){lead.replaceChildren();appendAnswer(lead,nextMsg.text,nextMsg.sources||[]);}
+
+ if(nextV.kind==='table'){
+  const table=workspace.querySelector('.data-table');
+  const tbody=table?.querySelector('tbody');
+  const prevCols=Array.isArray(prevV.columns)?prevV.columns:[];
+  const nextCols=Array.isArray(nextV.columns)?nextV.columns:[];
+  const sameCols=prevCols.length===nextCols.length&&prevCols.every((c,i)=>c===nextCols[i]);
+  if(tbody&&sameCols){
+   const prevRows=Array.isArray(prevV.rows)?prevV.rows:[];
+   const nextRows=Array.isArray(nextV.rows)?nextV.rows:[];
+   const existingTrs=[...tbody.querySelectorAll('tr')];
+   nextRows.forEach((row,ri)=>{
+    if(ri<existingTrs.length){
+     const tr=existingTrs[ri];
+     const prevRow=prevRows[ri]||[];
+     const tds=[...tr.querySelectorAll('td')];
+     nextCols.forEach((_,ci)=>{
+      const val=String(row[ci]??'—');
+      if(tds[ci]&&String(prevRow[ci]??'—')!==val){
+       tr.classList.add('row-editing');
+       typeWithCursor(tds[ci],val,nextMsg.sources||[],{delay:ci*70,speed:14});
+      }
+     });
+    }else{
+     const addIdx=ri-existingTrs.length;
+     const tr=document.createElement('tr');tr.className='row-inserting';
+     nextCols.forEach((_,ci)=>{
+      const td=document.createElement('td');
+      tr.append(td);
+      typeWithCursor(td,String(row[ci]??'—'),nextMsg.sources||[],{delay:addIdx*180+ci*75,speed:15});
+     });
+     tbody.append(tr);
+    }
+   });
+   while(tbody.children.length>nextRows.length)tbody.lastElementChild.remove();
+  }else if(workspace.querySelector('.data-table-wrap')){
+   workspace.querySelector('.data-table-wrap').remove();
+   renderSpecial(workspace,nextV,nextMsg);
+  }
+ }else if(nextV.kind==='chart'){
+  const plot=workspace.querySelector('.bar-chart');
+  if(plot){
+   const prevSeries=Array.isArray(prevV.series)?prevV.series:[];
+   const nextSeries=(nextV.series||[]).filter(d=>typeof d?.value==='number'&&Number.isFinite(d.value));
+   const values=nextSeries.map(d=>d.value);
+   const min=Math.min(0,...values),max=Math.max(0,...values),range=max-min||1,zero=-min/range*100;
+   const existingRows=[...plot.querySelectorAll('.bar-row')];
+   nextSeries.forEach((d,idx)=>{
+    const left=(d.value<0?(d.value-min)/range*100:zero)+'%';
+    const width=Math.abs(d.value)/range*100+'%';
+    if(idx<existingRows.length){
+     const row=existingRows[idx];
+     const bar=row.querySelector('.bar-fill');if(bar){bar.style.left=left;bar.style.width=width;}
+     if(prevSeries[idx]?.value!==d.value){
+      const valEl=row.querySelector('.bar-value');
+      if(valEl)typeWithCursor(valEl,String(d.value)+(nextV.unit?' '+nextV.unit:''),[],{delay:80,speed:14});
+     }
+    }else{
+     const row=document.createElement('div');row.className='bar-row row-inserting';
+     const lbl=document.createElement('span');lbl.className='bar-label';
+     const track=document.createElement('div');track.className='bar-track';
+     const axis=document.createElement('span');axis.className='bar-zero';axis.style.left=zero+'%';
+     const bar=document.createElement('span');bar.className='bar-fill';bar.style.left=left;bar.style.width='0%';bar.dataset.sign=d.value<0?'negative':'positive';
+     track.append(axis,bar);
+     const valEl=document.createElement('strong');valEl.className='bar-value';
+     row.append(lbl,track,valEl);plot.append(row);
+     const addIdx=idx-existingRows.length;
+     typeWithCursor(lbl,d.label,nextMsg.sources||[],{delay:addIdx*160,speed:14});
+     typeWithCursor(valEl,String(d.value)+(nextV.unit?' '+nextV.unit:''),[],{delay:addIdx*160+90,speed:14});
+     setTimeout(()=>{bar.style.width=width;},addIdx*160+60);
+    }
+   });
+  }
+ }else if(Array.isArray(nextV.sections)){
+  const existingSections=[...workspace.querySelectorAll(':scope > .work-section')];
+  nextV.sections.slice(0,4).forEach((sec,si)=>{
+   const secEl=existingSections[si];
+   const grid=secEl?.querySelector('.work-items');
+   if(grid&&Array.isArray(sec?.items)){
+    const existingCards=[...grid.querySelectorAll(':scope > .work-card')];
+    const prevItems=prevV.sections?.[si]?.items||[];
+    sec.items.slice(0,6).forEach((item,ii)=>{
+     if(!item||typeof item.label!=='string')return;
+     if(ii<existingCards.length){
+      const card=existingCards[ii];
+      const prevItem=prevItems[ii]||{};
+      if(prevItem.label!==item.label){
+       const h=card.querySelector('h4,label span');if(h)typeWithCursor(h,item.label,nextMsg.sources||[],{speed:14});
+      }
+      if(prevItem.detail!==item.detail&&typeof item.detail==='string'){
+       const p=card.querySelector('p');if(p)typeWithCursor(p,item.detail,nextMsg.sources||[],{delay:60,speed:12});
+      }
+     }else{
+      const card=document.createElement('div');card.className='work-card card-inserting';
+      const h=document.createElement('h4');card.append(h);
+      const p=document.createElement('p');if(typeof item.detail==='string')card.append(p);
+      grid.append(card);
+      const addIdx=ii-existingCards.length;
+      typeWithCursor(h,item.label,nextMsg.sources||[],{delay:addIdx*180,speed:14});
+      if(typeof item.detail==='string')typeWithCursor(p,item.detail,nextMsg.sources||[],{delay:addIdx*180+110,speed:12});
+     }
+    });
+   }
+  });
+ }
+
+ const shell=article.querySelector('.adaptive-surface');
+ if(shell){
+  shell.querySelector('.adaptive-actions')?.remove();
+  const actions=uiNode('div','adaptive-actions');
+  const followups=Array.isArray(nextV.followups)?nextV.followups.slice(0,3):[];
+  followups.filter(t=>typeof t==='string').forEach(t=>{const b=uiNode('button','adaptive-action',t+' ↗');b.type='button';b.addEventListener('click',()=>sendVisualFollowup(t));actions.append(b);});
+  if(actions.childElementCount&&nextV.kind!=='trips')shell.append(actions);
+ }
+ article.querySelector('.file-downloads')?.remove();
+ article.querySelector('.export-bar')?.remove();
+ renderExportControls(article,nextMsg);
 }
 function renderWorkspace(parent,m){
  if(m.view?.kind==='local-files'){renderLocalFiles(parent,m.view);return true;}
@@ -542,30 +721,46 @@ function cleanSpokenText(raw){
   .replace(/\s+/g,' ')
   .trim();
 }
+let voiceCueEpoch=0,voiceCueInFlight=false,voiceActivePlayback=null,voiceActiveResolve=null;
+function finishActivePlayback(){
+ if(voiceActiveResolve){const r=voiceActiveResolve;voiceActiveResolve=null;voiceActivePlayback=null;r();}
+}
 function stopVoicePlayback(){
  voiceSpeechSeq++;
+ voiceCueEpoch++;
+ voiceCueInFlight=false;
  try{voiceAudio?.pause();}catch{}
  if(voiceAudio?.src)try{URL.revokeObjectURL(voiceAudio.src);}catch{}
  voiceAudio=null;
+ finishActivePlayback();
  try{voicePlaySource?.disconnect();voicePlayAnalyser?.disconnect();}catch{}
  voicePlaySource=null;voicePlayAnalyser=null;
 }
 async function playSpokenAudio(text,{isCue=false}={}){
  const spoken=cleanSpokenText(text).slice(0,isCue?120:1200);
  if(!voiceMode||!spoken)return;
- const seq=++voiceSpeechSeq;
- if(voiceAudio){
-  try{voiceAudio.pause();}catch{}
-  if(voiceAudio.src)try{URL.revokeObjectURL(voiceAudio.src);}catch{}
-  voiceAudio=null;
+ if(isCue){
+  if(voiceAudio||voiceCueInFlight||!controller)return;
+  voiceCueInFlight=true;
+ }else{
+  voiceCueEpoch++;
  }
+ const myCueEpoch=voiceCueEpoch;
+ const seq=isCue?voiceSpeechSeq:++voiceSpeechSeq;
  try{
   if(!isCue)status.textContent='Speaking…';
   const data=window.desktop?.speak?await window.desktop.speak(spoken):await fetch('/api/voice',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:spoken})}).then(r=>r.json());
-  if(!voiceMode||seq!==voiceSpeechSeq)return;
+  if(isCue){
+   voiceCueInFlight=false;
+   if(!voiceMode||myCueEpoch!==voiceCueEpoch||!controller||voiceAudio)return;
+  }else{
+   if(voiceActivePlayback)await voiceActivePlayback;
+   if(!voiceMode||seq!==voiceSpeechSeq)return;
+  }
   if(data?.error)throw Error(data.error);
   const audio=new Audio(URL.createObjectURL(new Blob([Uint8Array.from(atob(data.audio),c=>c.charCodeAt(0))],{type:data.contentType||'audio/mpeg'})));
   voiceAudio=audio;
+  voiceActivePlayback=new Promise(resolve=>{voiceActiveResolve=resolve;});
   try{
    if(voiceContext){
     if(voiceContext.state==='suspended')await voiceContext.resume();
@@ -579,11 +774,19 @@ async function playSpokenAudio(text,{isCue=false}={}){
     startOrbLoop(()=>voicePlayAnalyser,true);
    }
   }catch{voicePlayAnalyser=null;voicePlaySource=null;}
+  audio.onerror=()=>{
+   try{voicePlaySource?.disconnect();voicePlayAnalyser?.disconnect();}catch{}
+   voicePlaySource=null;voicePlayAnalyser=null;
+   URL.revokeObjectURL(audio.src);
+   if(voiceAudio===audio)voiceAudio=null;
+   finishActivePlayback();
+  };
   audio.onended=()=>{
    try{voicePlaySource?.disconnect();voicePlayAnalyser?.disconnect();}catch{}
    voicePlaySource=null;voicePlayAnalyser=null;
    URL.revokeObjectURL(audio.src);
    if(voiceAudio===audio)voiceAudio=null;
+   finishActivePlayback();
    if(!isCue){
     resetOrbVisual();
     status.textContent='';
@@ -595,8 +798,10 @@ async function playSpokenAudio(text,{isCue=false}={}){
   };
   await audio.play();
  }catch(err){
+  if(isCue)voiceCueInFlight=false;
   vlog(`playSpokenAudio error: ${err?.name||'Error'}: ${err?.message||'unknown'}`);
   if(voiceAudio)voiceAudio=null;
+  finishActivePlayback();
   if(!isCue){
    status.textContent='';
    if(voiceMode&&!controller)startVoiceCapture();

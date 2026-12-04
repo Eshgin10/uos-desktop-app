@@ -36,7 +36,10 @@
  if(!answer)return {answer:'I couldn’t finish arranging that. Please try again.',view:null};
  const followups=Array.isArray(v?.followups)?v.followups.slice(0,3).map(t=>text(t,180)).filter(Boolean):[];
  const stats=Array.isArray(v?.stats)?v.stats.slice(0,4).map(s=>({value:text(s?.value,40),label:text(s?.label,60),...(text(s?.meta,60)?{meta:text(s.meta,60)}:{})})).filter(s=>s.value&&s.label):[];
- const base=v?{kind:v.kind,title:text(v.title,120),summary:text(v.summary,600),...(stats.length?{stats}:{}),followups}:null;
+ const allowedExports=new Set(['pdf','docx','pptx','xlsx','csv','md','txt','html','json']);
+ const exportFormats=v?.kind==='reply'?[]:Array.isArray(v?.exportFormats)?[...new Set(v.exportFormats.map(f=>String(f||'').trim().toLowerCase()).filter(f=>allowedExports.has(f)))].slice(0,4):[];
+ const updateMode=v?.updateMode==='patch'?'patch':'replace';
+ const base=v?{kind:v.kind,title:text(v.title,120),summary:text(v.summary,600),...(updateMode==='patch'?{updateMode}:{}),...(stats.length?{stats}:{}),...(exportFormats.length?{exportFormats}:{}),followups}:null;
  if(v?.kind==='reply')return {answer,view:{...base,sections:[]}};
  if(base?.title&&v.kind==='table'&&Array.isArray(v.columns)&&Array.isArray(v.rows)){
   const columns=v.columns.slice(0,6).map(c=>text(c,80));const rows=v.rows.slice(0,24).filter(Array.isArray).map(row=>columns.map((_,i)=>typeof row[i]==='number'&&Number.isFinite(row[i])?String(row[i]):text(row[i],240)));
